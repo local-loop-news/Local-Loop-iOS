@@ -3,7 +3,6 @@ import Foundation
 enum AppTab: Hashable {
     case feed
     case sources
-    case settings
     case saved
 
     var title: String {
@@ -12,8 +11,6 @@ enum AppTab: Hashable {
             return "Feed"
         case .sources:
             return "Sources"
-        case .settings:
-            return "Settings"
         case .saved:
             return "Saved"
         }
@@ -22,13 +19,13 @@ enum AppTab: Hashable {
     var systemImageName: String {
         switch self {
         case .feed:
-            return "newspaper"
+            return "wave.3.up"//"newspaper"
         case .sources:
-            return "dot.radiowaves.left.and.right"
-        case .settings:
-            return "gearshape"
+            return "square.3.layers.3d"
         case .saved:
             return "bookmark"
         }
     }
 }
+
+// TODO: add a live tab that uses "dot.radiowaves.left.and.right" plus a badge during severe weather coverage

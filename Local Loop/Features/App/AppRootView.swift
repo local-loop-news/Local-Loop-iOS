@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AppRootView: View {
-    @AppStorage(LLSettingsKeys.textSize) private var textSizeRawValue = LLTextSizeOption.medium.rawValue
+    @AppStorage(SettingsKeys.textSize) private var textSizeRawValue = TextSizeOption.medium.rawValue
     @State private var selectedTab: AppTab = .feed
 
     var body: some View {
@@ -17,18 +17,12 @@ struct AppRootView: View {
                     SourcesView()
                 }
             }
-
-            Tab(AppTab.settings.title, systemImage: AppTab.settings.systemImageName, value: AppTab.settings) {
-                NavigationStack {
-                    SettingsView()
-                }
-            }
         }
         .dynamicTypeSize(selectedDynamicTypeSize)
     }
 
     private var selectedDynamicTypeSize: DynamicTypeSize {
-        (LLTextSizeOption(rawValue: textSizeRawValue) ?? .medium).dynamicTypeSize
+        (TextSizeOption(rawValue: textSizeRawValue) ?? .medium).dynamicTypeSize
     }
 }
 

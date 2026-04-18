@@ -1,10 +1,11 @@
 import SwiftUI
 
 struct FeedView: View {
-    @AppStorage(LLSettingsKeys.showImages) private var showsImages = true
+    @AppStorage(SettingsKeys.showImages) private var showsImages = true
     @AppStorage(SourcePreferencesStore.changeVersionKey) private var sourcePreferenceVersion = 0
     @State private var viewModel = FeedViewModel()
     @State private var failedImageArticleIDs: Set<String> = []
+    @State private var isShowingSettings = false
 
     var body: some View {
         ScrollView {
@@ -42,11 +43,16 @@ struct FeedView: View {
                 pruneImageFailures()
             }
         }
+        .sheet(isPresented: $isShowingSettings) {
+            NavigationStack {
+                SettingsView()
+            }
+        }
     }
 
     private var header: some View {
         VStack(spacing: 12) {
-            HStack(alignment: .lastTextBaseline) {
+            HStack {
                 Text("Local Loop")
                     .localLoopTextStyle(.title, color: LLColor.headlineText)
                 Text("| Omaha")
@@ -54,14 +60,14 @@ struct FeedView: View {
                 Spacer(minLength: 12)
 
                 Button {
-                    // TODO: search feature
+                    isShowingSettings = true
                 } label: {
-                    Image(systemName: "magnifyingglass")
+                    Image(systemName: "gearshape")
                         .font(.system(size: 18, weight: .medium))
                         .foregroundStyle(LLColor.subheadlineText)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Search")
+                .accessibilityLabel("Open settings")
             }
 
             ScrollView(.horizontal, showsIndicators: false) {

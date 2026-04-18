@@ -1,13 +1,13 @@
 import SwiftUI
 
-enum LLSettingsKeys {
+enum SettingsKeys {
     static let textSize = "settings.textSize"
     static let openLinksBehavior = "settings.openLinksBehavior"
     static let refreshIntervalMinutes = "settings.refreshIntervalMinutes"
     static let showImages = "settings.showImages"
 }
 
-enum LLTextSizeOption: String, CaseIterable, Identifiable {
+enum TextSizeOption: String, CaseIterable, Identifiable {
     case small
     case medium
     case large
@@ -37,7 +37,7 @@ enum LLTextSizeOption: String, CaseIterable, Identifiable {
     }
 }
 
-enum LLLinkOpenBehavior: String, CaseIterable, Identifiable {
+enum LinkOpenBehavior: String, CaseIterable, Identifiable {
     case inAppBrowser
     case externalBrowser
 
@@ -53,7 +53,7 @@ enum LLLinkOpenBehavior: String, CaseIterable, Identifiable {
     }
 }
 
-enum LLRefreshIntervalOption: Int, CaseIterable, Identifiable {
+enum RefreshIntervalOption: Int, CaseIterable, Identifiable {
     case off = 0
     case every15Minutes = 15
     case every30Minutes = 30

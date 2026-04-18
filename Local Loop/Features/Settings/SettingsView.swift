@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+
     private enum PickerContext {
         case textSize
         case openLinks
@@ -75,6 +77,17 @@ struct SettingsView: View {
         .background(LLColor.background.ignoresSafeArea())
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(action: {
+                    dismiss()
+                }, label: {
+                    Image(systemName: "xmark.circle")
+                        .foregroundStyle(LLColor.headlineText)
+                })
+                .accessibilityLabel("Dismiss settings")
+            }
+        }
         .confirmationDialog(
             "Text Size",
             isPresented: Binding(
@@ -85,7 +98,7 @@ struct SettingsView: View {
             ),
             titleVisibility: .visible
         ) {
-            ForEach(LLTextSizeOption.allCases) { option in
+            ForEach(TextSizeOption.allCases) { option in
                 Button(option.title) {
                     viewModel.setTextSize(option)
                 }
@@ -103,7 +116,7 @@ struct SettingsView: View {
             ),
             titleVisibility: .visible
         ) {
-            ForEach(LLLinkOpenBehavior.allCases) { behavior in
+            ForEach(LinkOpenBehavior.allCases) { behavior in
                 Button(behavior.title) {
                     viewModel.setOpenLinksBehavior(behavior)
                 }
@@ -121,7 +134,7 @@ struct SettingsView: View {
             ),
             titleVisibility: .visible
         ) {
-            ForEach(LLRefreshIntervalOption.allCases) { option in
+            ForEach(RefreshIntervalOption.allCases) { option in
                 Button(option.title) {
                     viewModel.setRefreshInterval(option)
                 }

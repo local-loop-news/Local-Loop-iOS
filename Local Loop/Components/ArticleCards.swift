@@ -39,7 +39,7 @@ struct ArticleCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            LLRemoteArticleImage(
+            RemoteArticleImage(
                 imageURL: imageURL,
                 cornerRadius: 4,
                 onStateChange: { state in
@@ -81,7 +81,7 @@ struct FeaturedArticleCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Group {
                 if let imageURL {
-                    LLRemoteArticleImage(
+                    RemoteArticleImage(
                         imageURL: imageURL,
                         cornerRadius: 6,
                         onStateChange: { state in

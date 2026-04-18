@@ -6,28 +6,28 @@ import Observation
 final class SettingsViewModel {
     @ObservationIgnored private let defaults: UserDefaults
 
-    var textSize: LLTextSizeOption
-    var openLinksBehavior: LLLinkOpenBehavior
-    var refreshInterval: LLRefreshIntervalOption
+    var textSize: TextSizeOption
+    var openLinksBehavior: LinkOpenBehavior
+    var refreshInterval: RefreshIntervalOption
     var showImages: Bool
     let appVersionLabel: String
 
     init(defaults: UserDefaults = .standard, bundle: Bundle = .main) {
         self.defaults = defaults
 
-        let storedTextSize = defaults.string(forKey: LLSettingsKeys.textSize)
-        textSize = LLTextSizeOption(rawValue: storedTextSize ?? "") ?? .medium
+        let storedTextSize = defaults.string(forKey: SettingsKeys.textSize)
+        textSize = TextSizeOption(rawValue: storedTextSize ?? "") ?? .medium
 
-        let storedOpenLinksBehavior = defaults.string(forKey: LLSettingsKeys.openLinksBehavior)
-        openLinksBehavior = LLLinkOpenBehavior(rawValue: storedOpenLinksBehavior ?? "") ?? .inAppBrowser
+        let storedOpenLinksBehavior = defaults.string(forKey: SettingsKeys.openLinksBehavior)
+        openLinksBehavior = LinkOpenBehavior(rawValue: storedOpenLinksBehavior ?? "") ?? .inAppBrowser
 
-        let storedRefreshInterval = defaults.integer(forKey: LLSettingsKeys.refreshIntervalMinutes)
-        refreshInterval = LLRefreshIntervalOption(rawValue: storedRefreshInterval) ?? .every30Minutes
+        let storedRefreshInterval = defaults.integer(forKey: SettingsKeys.refreshIntervalMinutes)
+        refreshInterval = RefreshIntervalOption(rawValue: storedRefreshInterval) ?? .every30Minutes
 
-        if defaults.object(forKey: LLSettingsKeys.showImages) == nil {
+        if defaults.object(forKey: SettingsKeys.showImages) == nil {
             showImages = true
         } else {
-            showImages = defaults.bool(forKey: LLSettingsKeys.showImages)
+            showImages = defaults.bool(forKey: SettingsKeys.showImages)
         }
 
         let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
@@ -35,23 +35,23 @@ final class SettingsViewModel {
         appVersionLabel = "\(version) (\(build))"
     }
 
-    func setTextSize(_ option: LLTextSizeOption) {
+    func setTextSize(_ option: TextSizeOption) {
         textSize = option
-        defaults.set(option.rawValue, forKey: LLSettingsKeys.textSize)
+        defaults.set(option.rawValue, forKey: SettingsKeys.textSize)
     }
 
-    func setOpenLinksBehavior(_ behavior: LLLinkOpenBehavior) {
+    func setOpenLinksBehavior(_ behavior: LinkOpenBehavior) {
         openLinksBehavior = behavior
-        defaults.set(behavior.rawValue, forKey: LLSettingsKeys.openLinksBehavior)
+        defaults.set(behavior.rawValue, forKey: SettingsKeys.openLinksBehavior)
     }
 
-    func setRefreshInterval(_ option: LLRefreshIntervalOption) {
+    func setRefreshInterval(_ option: RefreshIntervalOption) {
         refreshInterval = option
-        defaults.set(option.rawValue, forKey: LLSettingsKeys.refreshIntervalMinutes)
+        defaults.set(option.rawValue, forKey: SettingsKeys.refreshIntervalMinutes)
     }
 
     func setShowImages(_ isEnabled: Bool) {
         showImages = isEnabled
-        defaults.set(isEnabled, forKey: LLSettingsKeys.showImages)
+        defaults.set(isEnabled, forKey: SettingsKeys.showImages)
     }
 }

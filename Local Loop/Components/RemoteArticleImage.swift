@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct LLRemoteArticleImage: View {
+struct RemoteArticleImage: View {
     enum LoadState: Equatable {
         case idle
         case loading

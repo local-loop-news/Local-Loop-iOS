@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ArticleView: View {
     @Environment(\.openURL) private var openURL
-    @AppStorage(LLSettingsKeys.openLinksBehavior) private var openLinksBehaviorRaw = LLLinkOpenBehavior.inAppBrowser.rawValue
+    @AppStorage(SettingsKeys.openLinksBehavior) private var openLinksBehaviorRaw = LinkOpenBehavior.inAppBrowser.rawValue
 
     let article: FeedArticle
 
@@ -12,7 +12,7 @@ struct ArticleView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let imageURL = article.imageURL {
-                    LLRemoteArticleImage(imageURL: imageURL, cornerRadius: 0, onStateChange: nil)
+                    RemoteArticleImage(imageURL: imageURL, cornerRadius: 0, onStateChange: nil)
                         .frame(maxWidth: .infinity)
                         .frame(height: 240)
                         .clipped()
@@ -23,16 +23,11 @@ struct ArticleView: View {
                         RoundedRectangle(cornerRadius: 3, style: .continuous)
                             .fill(article.sourceColor)
                             .frame(width: 16, height: 16)
-
                         Text(article.source.uppercased())
-                            .localLoopTextStyle(.metaLabel, color: LLColor.tertiaryLabel)
-
                         Text("•")
-                            .localLoopTextStyle(.metaValue, color: LLColor.tertiaryLabel)
-
                         Text(article.relativeTimeText)
-                            .localLoopTextStyle(.metaValue, color: LLColor.tertiaryLabel)
                     }
+                    .localLoopTextStyle(.metaValue, color: LLColor.tertiaryLabel)
 
                     Text(article.title)
                         .localLoopTextStyle(.featuredHeadline, color: LLColor.headlineText)
@@ -74,13 +69,13 @@ struct ArticleView: View {
             }
         }
         .sheet(isPresented: $isShowingInAppBrowser) {
-            LLInAppBrowserView(url: article.url)
+            InAppBrowserView(url: article.url)
                 .ignoresSafeArea()
         }
     }
 
-    private var linkBehavior: LLLinkOpenBehavior {
-        LLLinkOpenBehavior(rawValue: openLinksBehaviorRaw) ?? .inAppBrowser
+    private var linkBehavior: LinkOpenBehavior {
+        LinkOpenBehavior(rawValue: openLinksBehaviorRaw) ?? .inAppBrowser
     }
 
     private func openOriginalStory() {
