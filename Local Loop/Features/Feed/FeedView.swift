@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct FeedView: View {
-    @Environment(\.openURL) private var openURL
+    @AppStorage(LLSettingsKeys.showImages) private var showsImages = true
+    @AppStorage(SourcePreferencesStore.changeVersionKey) private var sourcePreferenceVersion = 0
     @State private var viewModel = FeedViewModel()
     @State private var failedImageArticleIDs: Set<String> = []
 
@@ -31,6 +32,15 @@ struct FeedView: View {
         .refreshable {
             await viewModel.refresh()
             pruneImageFailures()
+        }
+        .navigationDestination(for: FeedArticle.self) { article in
+            ArticleView(article: article)
+        }
+        .onChange(of: sourcePreferenceVersion) {
+            Task {
+                await viewModel.refresh()
+                pruneImageFailures()
+            }
         }
     }
 
@@ -80,20 +90,20 @@ struct FeedView: View {
             }
 
             if let featuredArticle = viewModel.featuredArticle {
-                FeaturedArticleCard(
-                    sourceName: featuredArticle.source,
-                    sourceColor: featuredArticle.sourceColor,
-                    imageURL: shouldRenderImage(for: featuredArticle) ? featuredArticle.imageURL : nil,
-                    timeAgo: featuredArticle.relativeTimeText,
-                    headline: featuredArticle.title,
-                    summary: featuredArticle.summary,
-                    onTap: {
-                        openURL(featuredArticle.url)
-                    },
-                    onImageFailure: {
-                        failedImageArticleIDs.insert(featuredArticle.id)
-                    }
-                )
+                NavigationLink(value: featuredArticle) {
+                    FeaturedArticleCard(
+                        sourceName: featuredArticle.source,
+                        sourceColor: featuredArticle.sourceColor,
+                        imageURL: shouldRenderImage(for: featuredArticle) ? featuredArticle.imageURL : nil,
+                        timeAgo: featuredArticle.relativeTimeText,
+                        headline: featuredArticle.title,
+                        summary: featuredArticle.summary,
+                        onImageFailure: {
+                            failedImageArticleIDs.insert(featuredArticle.id)
+                        }
+                    )
+                }
+                .buttonStyle(.plain)
                 .padding(.horizontal, 20)
                 .padding(.top, 16)
             }
@@ -106,32 +116,32 @@ struct FeedView: View {
                         .padding(.horizontal, 20)
 
                     if shouldRenderImage(for: article) == false {
-                        LLArticleCardNoImage(
-                            sourceName: article.source,
-                            sourceColor: article.sourceColor,
-                            timeAgo: article.relativeTimeText,
-                            headline: article.title,
-                            summary: article.summary,
-                            onTap: {
-                                openURL(article.url)
-                            }
-                        )
+                        NavigationLink(value: article) {
+                            LLArticleCardNoImage(
+                                sourceName: article.source,
+                                sourceColor: article.sourceColor,
+                                timeAgo: article.relativeTimeText,
+                                headline: article.title,
+                                summary: article.summary
+                            )
+                        }
+                        .buttonStyle(.plain)
                         .padding(.horizontal, 20)
                     } else {
-                        ArticleCard(
-                            sourceName: article.source,
-                            sourceColor: article.sourceColor,
-                            imageURL: article.imageURL!,
-                            timeAgo: article.relativeTimeText,
-                            headline: article.title,
-                            summary: article.summary,
-                            onTap: {
-                                openURL(article.url)
-                            },
-                            onImageFailure: {
-                                failedImageArticleIDs.insert(article.id)
-                            }
-                        )
+                        NavigationLink(value: article) {
+                            ArticleCard(
+                                sourceName: article.source,
+                                sourceColor: article.sourceColor,
+                                imageURL: article.imageURL!,
+                                timeAgo: article.relativeTimeText,
+                                headline: article.title,
+                                summary: article.summary,
+                                onImageFailure: {
+                                    failedImageArticleIDs.insert(article.id)
+                                }
+                            )
+                        }
+                        .buttonStyle(.plain)
                         .padding(.horizontal, 20)
                     }
                 }
@@ -175,7 +185,7 @@ struct FeedView: View {
     }
 
     private func shouldRenderImage(for article: FeedArticle) -> Bool {
-        article.imageURL != nil && failedImageArticleIDs.contains(article.id) == false
+        showsImages && article.imageURL != nil && failedImageArticleIDs.contains(article.id) == false
     }
 
     private func pruneImageFailures() {

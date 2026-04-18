@@ -1,34 +1,34 @@
 import SwiftUI
 
 struct AppRootView: View {
+    @AppStorage(LLSettingsKeys.textSize) private var textSizeRawValue = LLTextSizeOption.medium.rawValue
     @State private var selectedTab: AppTab = .feed
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            NavigationStack {
-                FeedView()
+            Tab(AppTab.feed.title, systemImage: AppTab.feed.systemImageName, value: AppTab.feed) {
+                NavigationStack {
+                    FeedView()
+                }
             }
-            .tabItem {
-                Label(AppTab.feed.title, systemImage: AppTab.feed.systemImageName)
-            }
-            .tag(AppTab.feed)
 
-            NavigationStack {
-                SourcesView()
+            Tab(AppTab.sources.title, systemImage: AppTab.sources.systemImageName, value: AppTab.sources) {
+                NavigationStack {
+                    SourcesView()
+                }
             }
-            .tabItem {
-                Label(AppTab.sources.title, systemImage: AppTab.sources.systemImageName)
-            }
-            .tag(AppTab.sources)
 
-            NavigationStack {
-                SettingsView()
+            Tab(AppTab.settings.title, systemImage: AppTab.settings.systemImageName, value: AppTab.settings) {
+                NavigationStack {
+                    SettingsView()
+                }
             }
-            .tabItem {
-                Label(AppTab.settings.title, systemImage: AppTab.settings.systemImageName)
-            }
-            .tag(AppTab.settings)
         }
+        .dynamicTypeSize(selectedDynamicTypeSize)
+    }
+
+    private var selectedDynamicTypeSize: DynamicTypeSize {
+        (LLTextSizeOption(rawValue: textSizeRawValue) ?? .medium).dynamicTypeSize
     }
 }
 

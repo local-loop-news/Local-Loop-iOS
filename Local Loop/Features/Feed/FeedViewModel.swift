@@ -6,6 +6,7 @@ import SwiftUI
 @Observable
 final class FeedViewModel {
     @ObservationIgnored private let apiClient: LLAPIClient
+    @ObservationIgnored private let sourcePreferencesStore: SourcePreferencesStore
 
     var selectedCategory: FeedCategory = .all
     var isLoading = false
@@ -14,8 +15,17 @@ final class FeedViewModel {
     var articles: [FeedArticle] = []
     var lastUpdated: Date?
 
-    init(apiClient: LLAPIClient = LLAPIClient()) {
-        self.apiClient = apiClient
+    init() {
+        self.apiClient = LLAPIClient()
+        self.sourcePreferencesStore = SourcePreferencesStore()
+    }
+
+    init(
+        apiClient: LLAPIClient? = nil,
+        sourcePreferencesStore: SourcePreferencesStore
+    ) {
+        self.apiClient = apiClient ?? LLAPIClient()
+        self.sourcePreferencesStore = sourcePreferencesStore
     }
 
     var featuredArticle: FeedArticle? {
@@ -64,7 +74,11 @@ final class FeedViewModel {
         do {
             let response = try await apiClient.fetchFeed(category: selectedCategory.apiValue)
 
-            articles = response.articles.map(FeedArticle.init)
+            let enabledArticles = response.articles.filter {
+                sourcePreferencesStore.isEnabled(sourceID: $0.sourceID)
+            }
+
+            articles = enabledArticles.map(FeedArticle.init)
             sourceFailures = response.sourceFailures
             lastUpdated = response.generatedAt
             errorMessage = nil
@@ -119,7 +133,7 @@ enum FeedCategory: String, CaseIterable, Identifiable {
     }
 }
 
-struct FeedArticle: Identifiable {
+struct FeedArticle: Identifiable, Hashable {
     let id: String
     let title: String
     let summary: String
@@ -129,6 +143,28 @@ struct FeedArticle: Identifiable {
     let publishedAt: Date
     let url: URL
     let imageURL: URL?
+
+    init(
+        id: String,
+        title: String,
+        summary: String,
+        source: String,
+        sourceID: String,
+        category: String,
+        publishedAt: Date,
+        url: URL,
+        imageURL: URL?
+    ) {
+        self.id = id
+        self.title = title
+        self.summary = summary
+        self.source = source
+        self.sourceID = sourceID
+        self.category = category
+        self.publishedAt = publishedAt
+        self.url = url
+        self.imageURL = imageURL
+    }
 
     init(dto: LLArticleDTO) {
         id = dto.id
