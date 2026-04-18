@@ -20,10 +20,8 @@ struct FeedView: View {
             }
         }
         .background(LLColor.background.ignoresSafeArea())
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                header
-            }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            header
         }
         .task {
             await viewModel.loadIfNeeded()
@@ -34,11 +32,12 @@ struct FeedView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
+        VStack(spacing: 12) {
+            HStack(alignment: .lastTextBaseline) {
                 Text("Local Loop")
                     .localLoopTextStyle(.title, color: LLColor.headlineText)
-
+                Text("| Omaha")
+                    .localLoopTextStyle(.title, color: LLColor.subheadlineText)
                 Spacer(minLength: 12)
 
                 Button {
@@ -46,7 +45,7 @@ struct FeedView: View {
                 } label: {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(LLColor.headlineText)
+                        .foregroundStyle(LLColor.subheadlineText)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Search")
@@ -61,8 +60,11 @@ struct FeedView: View {
                 .padding(.vertical, 2)
             }
         }
-        .padding(.top, 36)
+        .padding(.top, 8)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LLColor.background)
     }
 
     private var articleContent: some View {
