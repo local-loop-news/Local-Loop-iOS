@@ -37,7 +37,7 @@ struct FeedView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Local Loop")
-                    .localLoopTextStyle(.title3, color: LLColor.headlineText)
+                    .localLoopTextStyle(.title, color: LLColor.headlineText)
 
                 Spacer(minLength: 12)
 
@@ -59,10 +59,9 @@ struct FeedView: View {
                     }
                 }
                 .padding(.vertical, 2)
-                .offset(x: -48)
             }
         }
-        .padding(.top, 8)
+        .padding(.top, 36)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -78,6 +77,7 @@ struct FeedView: View {
             if let featuredArticle = viewModel.featuredArticle {
                 FeaturedArticleCard(
                     sourceName: featuredArticle.source,
+                    sourceColor: featuredArticle.sourceColor,
                     timeAgo: featuredArticle.relativeTimeText,
                     headline: featuredArticle.title,
                     summary: featuredArticle.summary,
@@ -99,6 +99,7 @@ struct FeedView: View {
                     if article.imageURL == nil {
                         LLArticleCardNoImage(
                             sourceName: article.source,
+                            sourceColor: article.sourceColor,
                             timeAgo: article.relativeTimeText,
                             headline: article.title,
                             summary: article.summary,
@@ -110,6 +111,7 @@ struct FeedView: View {
                     } else {
                         ArticleCard(
                             sourceName: article.source,
+                            sourceColor: article.sourceColor,
                             timeAgo: article.relativeTimeText,
                             headline: article.title,
                             summary: article.summary,
@@ -142,8 +144,8 @@ struct FeedView: View {
                     .caption2,
                     color: isSelected ? .white : LLColor.subheadlineText
                 )
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(isSelected ? LLColor.primaryAccent : Color.clear)

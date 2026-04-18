@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 
 @MainActor
 @Observable
@@ -143,6 +144,10 @@ struct FeedArticle: Identifiable {
 
     var relativeTimeText: String {
         FeedArticle.relativeDateFormatter.localizedString(for: publishedAt, relativeTo: Date())
+    }
+
+    var sourceColor: Color {
+        LLSourceColor.color(for: sourceID)
     }
 
     private static let relativeDateFormatter: RelativeDateTimeFormatter = {

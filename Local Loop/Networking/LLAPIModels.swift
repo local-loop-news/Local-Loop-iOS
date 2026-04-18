@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 struct LLHealthResponse: Decodable {
     let status: String
@@ -24,6 +25,12 @@ struct LLSourceDTO: Decodable, Identifiable {
         case kind
         case market
         case siteURL = "siteUrl"
+    }
+}
+
+extension LLSourceDTO {
+    var sourceColor: Color {
+        LLSourceColor.color(for: id)
     }
 }
 
