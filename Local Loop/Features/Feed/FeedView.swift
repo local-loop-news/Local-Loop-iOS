@@ -105,7 +105,7 @@ struct FeedView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 20)
-                .padding(.top, 16)
+                .padding(.vertical, 16)
             }
 
             if !viewModel.remainingArticles.isEmpty {

@@ -86,7 +86,7 @@ struct SourceItem: Identifiable {
 }
 
 private enum SourceKindSectionOrder {
-    static let orderedKinds = ["tv", "newspaper", "digital", "wire", "alt-weekly"]
+    static let orderedKinds = ["newspaper", "digital", "tv", "wire", "alt-weekly"]
 
     static func title(for kind: String) -> String {
         switch kind {
