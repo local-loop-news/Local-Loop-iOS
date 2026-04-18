@@ -5,18 +5,18 @@ struct SourcesView: View {
         VStack(spacing: 12) {
             Image(systemName: "dot.radiowaves.left.and.right")
                 .font(.system(size: 28, weight: .regular))
-                .foregroundStyle(.subheadlineText)
+                .foregroundStyle(LLColor.subheadlineText)
 
             Text("Sources")
-                .localLoopTextStyle(.title, color: .headlineText)
+                .localLoopTextStyle(.title, color: LLColor.headlineText)
 
             Text("Sources screen wiring is next.")
-                .localLoopTextStyle(.body, color: .bodyText)
+                .localLoopTextStyle(.body, color: LLColor.bodyText)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(24)
-        .background(Color.background)
+        .background(LLColor.background)
         .navigationTitle("Sources")
         .navigationBarTitleDisplayMode(.inline)
     }

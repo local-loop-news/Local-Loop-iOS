@@ -8,22 +8,22 @@ struct SourceRow: View {
     var body: some View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(.systemFill)
+                .fill(LLColor.systemFill)
                 .frame(width: 32, height: 32)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(sourceName)
-                    .localLoopTextStyle(.sourceName, color: .headlineText)
+                    .localLoopTextStyle(.sourceName, color: LLColor.headlineText)
 
                 Text(sourceKind)
-                    .localLoopTextStyle(.metaLabel, color: .tertiaryLabel)
+                    .localLoopTextStyle(.metaLabel, color: LLColor.tertiaryLabel)
             }
 
             Spacer(minLength: 8)
 
             Toggle("", isOn: $isEnabled)
                 .labelsHidden()
-                .tint(.systemGreen)
+                .tint(LLColor.systemGreen)
         }
         .padding(.vertical, 14)
     }

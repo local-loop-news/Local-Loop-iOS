@@ -7,11 +7,9 @@ struct FeedView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                header
-
                 if viewModel.isLoading && !viewModel.hasContent {
                     ProgressView("Loading feed…")
-                        .localLoopTextStyle(.body, color: .bodyText)
+                        .localLoopTextStyle(.body, color: LLColor.bodyText)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.top, 64)
                 } else if let errorMessage = viewModel.errorMessage, !viewModel.hasContent {
@@ -21,19 +19,10 @@ struct FeedView: View {
                 }
             }
         }
-        .background(Color.background.ignoresSafeArea())
-        .navigationTitle("Local Loop")
-        .navigationBarTitleDisplayMode(.inline)
+        .background(LLColor.background.ignoresSafeArea())
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    Task {
-                        await viewModel.refresh()
-                    }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                }
-                .accessibilityLabel("Refresh feed")
+            ToolbarItem(placement: .principal) {
+                header
             }
         }
         .task {
@@ -48,15 +37,16 @@ struct FeedView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Local Loop")
-                    .localLoopTextStyle(.title3, color: .headlineText)
+                    .localLoopTextStyle(.title3, color: LLColor.headlineText)
 
                 Spacer(minLength: 12)
 
                 Button {
+                    // TODO: search feature
                 } label: {
                     Image(systemName: "magnifyingglass")
                         .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(.headlineText)
+                        .foregroundStyle(LLColor.headlineText)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Search")
@@ -69,21 +59,18 @@ struct FeedView: View {
                     }
                 }
                 .padding(.vertical, 2)
+                .offset(x: -48)
             }
-
-            Rectangle()
-                .fill(Color.divider)
-                .frame(height: 1)
         }
         .padding(.top, 8)
-        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var articleContent: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !viewModel.sourceFailures.isEmpty {
                 Text("Some sources are currently unavailable.")
-                    .localLoopTextStyle(.footnote, color: .subheadlineText)
+                    .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
             }
@@ -105,7 +92,7 @@ struct FeedView: View {
             if !viewModel.remainingArticles.isEmpty {
                 ForEach(viewModel.remainingArticles) { article in
                     Rectangle()
-                        .fill(Color("separator"))
+                        .fill(LLColor.divider)
                         .frame(height: 1)
                         .padding(.horizontal, 20)
 
@@ -135,7 +122,7 @@ struct FeedView: View {
                 }
             } else if !viewModel.hasContent {
                 Text("No stories available right now.")
-                    .localLoopTextStyle(.body, color: .subheadlineText)
+                    .localLoopTextStyle(.body, color: LLColor.subheadlineText)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, 64)
             }
@@ -153,18 +140,18 @@ struct FeedView: View {
             Text(category.title)
                 .localLoopTextStyle(
                     .caption2,
-                    color: isSelected ? .white : .subheadlineText
+                    color: isSelected ? .white : LLColor.subheadlineText
                 )
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(isSelected ? Color("tint") : .clear)
+                        .fill(isSelected ? LLColor.primaryAccent : Color.clear)
                 )
                 .overlay {
                     if !isSelected {
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(Color.opaqueSeparator, lineWidth: 1)
+                            .stroke(LLColor.opaqueDivider, lineWidth: 1)
                     }
                 }
         }
@@ -176,13 +163,13 @@ struct FeedView: View {
         VStack(spacing: 12) {
             Image(systemName: "wifi.exclamationmark")
                 .font(.system(size: 24))
-                .foregroundStyle(.subheadlineText)
+                .foregroundStyle(LLColor.subheadlineText)
 
             Text("Couldn’t load feed")
-                .localLoopTextStyle(.headline, color: .headlineText)
+                .localLoopTextStyle(.headline, color: LLColor.headlineText)
 
             Text(message)
-                .localLoopTextStyle(.footnote, color: .subheadlineText)
+                .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
                 .multilineTextAlignment(.center)
 
             Button("Try Again") {

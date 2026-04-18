@@ -12,7 +12,7 @@ struct Local_LoopApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .tint(.primary)
+                .tint(LLColor.primaryAccent)
         }
     }
 }

@@ -177,7 +177,7 @@ private struct LLTextStyleModifier: ViewModifier {
 extension View {
     func localLoopTextStyle(
         _ style: LLTypography.Style,
-        color: Color = .primary
+        color: Color = LLColor.primaryAccent
     ) -> some View {
         modifier(LLTextStyleModifier(style: style, color: color))
     }
