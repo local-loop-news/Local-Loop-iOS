@@ -12,16 +12,16 @@ struct ContentView: View {
         VStack(spacing: 12) {
             Image(systemName: "globe")
                 .imageScale(.large)
-                .foregroundStyle(LLColor.tint)
+                .foregroundStyle(.primary)
 
             Text("Local Loop")
-                .textStyle(.title, color: LLColor.label)
+                .localLoopTextStyle(.title, color: .label)
 
             Text("Design system tokens are active.")
-                .textStyle(.body, color: LLColor.bodyText)
+                .localLoopTextStyle(.body, color: .bodyText)
         }
         .padding()
-        .background(LLColor.background)
+        .background(Color.background)
     }
 }
 

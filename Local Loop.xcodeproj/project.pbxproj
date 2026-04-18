@@ -171,7 +171,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2630;
-				LastUpgradeCheck = 2630;
+				LastUpgradeCheck = 2640;
 				TargetAttributes = {
 					F7F9F39D2F8F232D0056EF4C = {
 						CreatedOnToolsVersion = 26.3;
@@ -328,6 +328,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -385,6 +386,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
@@ -400,16 +402,7 @@
 				DEVELOPMENT_TEAM = 2X792CPSD3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIAppFonts = (
-					"DesignSystem/Fonts/Inter-VariableFont_opsz,wght.ttf",
-					"DesignSystem/Fonts/Lato-Bold.ttf",
-					"DesignSystem/Fonts/Lato-Italic.ttf",
-					"DesignSystem/Fonts/Lato-Regular.ttf",
-					"DesignSystem/Fonts/PTSerif-Bold.ttf",
-					"DesignSystem/Fonts/PTSerif-BoldItalic.ttf",
-					"DesignSystem/Fonts/PTSerif-Italic.ttf",
-					"DesignSystem/Fonts/PTSerif-Regular.ttf",
-				);
+				INFOPLIST_KEY_UIAppFonts = "DesignSystem/Fonts/Inter-VariableFont_opsz,wght.ttf DesignSystem/Fonts/Lato-Bold.ttf DesignSystem/Fonts/Lato-Italic.ttf DesignSystem/Fonts/Lato-Regular.ttf DesignSystem/Fonts/PTSerif-Bold.ttf DesignSystem/Fonts/PTSerif-BoldItalic.ttf DesignSystem/Fonts/PTSerif-Italic.ttf DesignSystem/Fonts/PTSerif-Regular.ttf";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -442,16 +435,7 @@
 				DEVELOPMENT_TEAM = 2X792CPSD3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIAppFonts = (
-					"DesignSystem/Fonts/Inter-VariableFont_opsz,wght.ttf",
-					"DesignSystem/Fonts/Lato-Bold.ttf",
-					"DesignSystem/Fonts/Lato-Italic.ttf",
-					"DesignSystem/Fonts/Lato-Regular.ttf",
-					"DesignSystem/Fonts/PTSerif-Bold.ttf",
-					"DesignSystem/Fonts/PTSerif-BoldItalic.ttf",
-					"DesignSystem/Fonts/PTSerif-Italic.ttf",
-					"DesignSystem/Fonts/PTSerif-Regular.ttf",
-				);
+				INFOPLIST_KEY_UIAppFonts = "DesignSystem/Fonts/Inter-VariableFont_opsz,wght.ttf DesignSystem/Fonts/Lato-Bold.ttf DesignSystem/Fonts/Lato-Italic.ttf DesignSystem/Fonts/Lato-Regular.ttf DesignSystem/Fonts/PTSerif-Bold.ttf DesignSystem/Fonts/PTSerif-BoldItalic.ttf DesignSystem/Fonts/PTSerif-Italic.ttf DesignSystem/Fonts/PTSerif-Regular.ttf";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

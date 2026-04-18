@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct LLNavigationBar: View {
+struct NavigationBar: View {
     var source: String
     var onBack: () -> Void
     var onShare: () -> Void
@@ -13,37 +13,37 @@ struct LLNavigationBar: View {
                         .font(.system(size: 20, weight: .regular))
 
                     Text("Local Loop")
-                        .textStyle(.navLabel, color: .tint)
+                        .localLoopTextStyle(.navLabel, color: .primary)
                 }
-                .foregroundStyle(LLColor.tint)
+                .foregroundStyle(.primary)
             }
             .buttonStyle(.plain)
 
             Spacer(minLength: 8)
 
             Text(source)
-                .textStyle(.caption, color: LLColor.secondaryLabel)
+                .localLoopTextStyle(.caption, color: .secondaryLabel)
 
             Spacer(minLength: 8)
 
             Button(action: onShare) {
                 Image(systemName: "square.and.arrow.up")
                     .font(.system(size: 20, weight: .regular))
-                    .foregroundStyle(LLColor.tint)
+                    .foregroundStyle(.primary)
             }
             .buttonStyle(.plain)
         }
         .frame(height: 44)
         .padding(.horizontal, 16)
-        .background(LLColor.secondarySystemBackground)
+        .background(.secondarySystemBackground)
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(LLColor.separator)
+                .fill(Color.divder)
                 .frame(height: 1)
         }
     }
 }
 
 #Preview {
-    LLNavigationBar(source: "source.com", onBack: {}, onShare: {})
+    NavigationBar(source: "source.com", onBack: {}, onShare: {})
 }

@@ -5,7 +5,7 @@ struct LLSectionHeader: View {
 
     var body: some View {
         Text(title.uppercased())
-            .textStyle(.caption2, color: .tertiaryLabel)
+            .localLoopTextStyle(.caption2, color: .tertiaryLabel)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 24)
             .padding(.bottom, 8)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct LLSettingsRowChevron: View {
+struct SettingsRowChevron: View {
     var label: String
     var value: String
     var onTap: () -> Void
@@ -9,16 +9,16 @@ struct LLSettingsRowChevron: View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Text(label)
-                    .textStyle(.callout, color: LLColor.label)
+                    .localLoopTextStyle(.callout, color: .label)
 
                 Spacer(minLength: 8)
 
                 HStack(spacing: 4) {
                     Text(value)
-                        .textStyle(.settingsValue, color: LLColor.secondaryLabel)
+                        .localLoopTextStyle(.settingsValue, color: .secondaryLabel)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(LLColor.tertiaryLabel)
+                        .foregroundStyle(.tertiaryLabel)
                 }
             }
             .padding(.vertical, 14)
@@ -27,44 +27,44 @@ struct LLSettingsRowChevron: View {
     }
 }
 
-struct LocalLoopSettingsRowToggle: View {
+struct SettingsRowToggle: View {
     var label: String
     @Binding var isOn: Bool
 
     var body: some View {
         HStack(spacing: 12) {
             Text(label)
-                .textStyle(.callout, color: LLColor.label)
+                .localLoopTextStyle(.callout, color: .label)
 
             Spacer(minLength: 8)
 
             Toggle("", isOn: $isOn)
                 .labelsHidden()
-                .tint(LLColor.systemGreen)
+                .tint(.systemGreen)
         }
         .padding(.vertical, 14)
     }
 }
 
-struct LocalLoopSettingsRowDisplay: View {
+struct SettingsRowDisplay: View {
     var label: String
     var value: String
 
     var body: some View {
         HStack(spacing: 12) {
             Text(label)
-                .textStyle(.callout, color: LLColor.label)
+                .localLoopTextStyle(.callout, color: .label)
 
             Spacer(minLength: 8)
 
             Text(value)
-                .textStyle(.settingsValue, color: LLColor.secondaryLabel)
+                .localLoopTextStyle(.settingsValue, color: .secondaryLabel)
         }
         .padding(.vertical, 14)
     }
 }
 
-struct LocalLoopSettingsRowLink: View {
+struct SettingsRowLink: View {
     var label: String
     var onTap: () -> Void
 
@@ -72,13 +72,13 @@ struct LocalLoopSettingsRowLink: View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Text(label)
-                    .textStyle(.callout, color: LLColor.label)
+                    .localLoopTextStyle(.callout, color: .label)
 
                 Spacer(minLength: 8)
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(LLColor.tertiaryLabel)
+                    .foregroundStyle(Color.tertiaryLabel)
             }
             .padding(.vertical, 14)
         }
@@ -87,18 +87,18 @@ struct LocalLoopSettingsRowLink: View {
 }
 
 #Preview("Chevron") {
-    LLSettingsRowChevron(label: "Text Size", value: "Medium", onTap: {})
+    SettingsRowChevron(label: "Text Size", value: "Medium", onTap: {})
 }
 
 #Preview("Toggle") {
     @Previewable @State var isOn = true
-    LocalLoopSettingsRowToggle(label: "Breaking News Alerts", isOn: $isOn)
+    SettingsRowToggle(label: "Breaking News Alerts", isOn: $isOn)
 }
 
 #Preview("Display") {
-    LocalLoopSettingsRowDisplay(label: "Version", value: "1.0")
+    SettingsRowDisplay(label: "Version", value: "1.0")
 }
 
 #Preview("Link") {
-    LocalLoopSettingsRowLink(label: "Privacy Policy", onTap: {})
+    SettingsRowLink(label: "Privacy Policy", onTap: {})
 }
