@@ -9,16 +9,16 @@ struct SettingsRowChevron: View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Text(label)
-                    .localLoopTextStyle(.callout, color: .label)
+                    .localLoopTextStyle(.callout, color: LLColor.headlineText)
 
                 Spacer(minLength: 8)
 
                 HStack(spacing: 4) {
                     Text(value)
-                        .localLoopTextStyle(.settingsValue, color: .secondaryLabel)
+                        .localLoopTextStyle(.settingsValue, color: LLColor.subheadlineText)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.tertiaryLabel)
+                        .foregroundStyle(LLColor.tertiaryLabel)
                 }
             }
             .padding(.vertical, 14)
@@ -34,13 +34,13 @@ struct SettingsRowToggle: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(label)
-                .localLoopTextStyle(.callout, color: .label)
+                .localLoopTextStyle(.callout, color: LLColor.headlineText)
 
             Spacer(minLength: 8)
 
             Toggle("", isOn: $isOn)
                 .labelsHidden()
-                .tint(.systemGreen)
+                .tint(LLColor.systemGreen)
         }
         .padding(.vertical, 14)
     }
@@ -53,12 +53,12 @@ struct SettingsRowDisplay: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(label)
-                .localLoopTextStyle(.callout, color: .label)
+                .localLoopTextStyle(.callout, color: LLColor.headlineText)
 
             Spacer(minLength: 8)
 
             Text(value)
-                .localLoopTextStyle(.settingsValue, color: .secondaryLabel)
+                .localLoopTextStyle(.settingsValue, color: LLColor.subheadlineText)
         }
         .padding(.vertical, 14)
     }
@@ -72,13 +72,13 @@ struct SettingsRowLink: View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Text(label)
-                    .localLoopTextStyle(.callout, color: .label)
+                    .localLoopTextStyle(.callout, color: LLColor.headlineText)
 
                 Spacer(minLength: 8)
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.tertiaryLabel)
+                    .foregroundStyle(LLColor.tertiaryLabel)
             }
             .padding(.vertical, 14)
         }

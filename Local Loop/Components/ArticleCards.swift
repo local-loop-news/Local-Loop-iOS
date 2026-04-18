@@ -2,10 +2,13 @@ import SwiftUI
 
 struct ArticleCard: View {
     var sourceName: String
+    var sourceColor: Color
+    var imageURL: URL
     var timeAgo: String
     var headline: String
     var summary: String
     var onTap: (() -> Void)?
+    var onImageFailure: (() -> Void)?
 
     var body: some View {
         if let onTap {
@@ -19,26 +22,35 @@ struct ArticleCard: View {
     }
 
     private var cardContent: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
-                ArticleMetaRow(sourceName: sourceName, timeAgo: timeAgo)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
+                ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
                 
                 Text(headline)
-                    .localLoopTextStyle(.articleHeadline, color: .label)
+                    .localLoopTextStyle(.articleHeadline, color: LLColor.headlineText)
                     .lineSpacing(4)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(summary)
-                    .localLoopTextStyle(.articleSummary, color: .secondaryLabel)
+                    .localLoopTextStyle(.articleSummary, color: LLColor.subheadlineText)
                     .lineSpacing(6)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(.systemFill)
-                .frame(width: 80, height: 80)
+            LLRemoteArticleImage(
+                imageURL: imageURL,
+                cornerRadius: 4,
+                onStateChange: { state in
+                    if state == .failure {
+                        onImageFailure?()
+                    }
+                }
+            )
+            .frame(width: 80, height: 80)
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
         }
         .padding(.vertical, 16)
     }
@@ -46,10 +58,13 @@ struct ArticleCard: View {
 
 struct FeaturedArticleCard: View {
     var sourceName: String
+    var sourceColor: Color
+    var imageURL: URL?
     var timeAgo: String
     var headline: String
     var summary: String
     var onTap: (() -> Void)?
+    var onImageFailure: (() -> Void)?
 
     var body: some View {
         if let onTap {
@@ -64,21 +79,37 @@ struct FeaturedArticleCard: View {
 
     private var cardContent: some View {
         VStack(alignment: .leading, spacing: 10) {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(.systemFill)
-                .frame(maxWidth: .infinity)
-                .frame(height: 180)
+            Group {
+                if let imageURL {
+                    LLRemoteArticleImage(
+                        imageURL: imageURL,
+                        cornerRadius: 6,
+                        onStateChange: { state in
+                            if state == .failure {
+                                onImageFailure?()
+                            }
+                        }
+                    )
+                } else {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(LLColor.systemFill)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 180)
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
 
-            ArticleMetaRow(sourceName: sourceName, timeAgo: timeAgo)
+            ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
 
             Text(headline)
-                .localLoopTextStyle(.featuredHeadline, color: .label)
+                .localLoopTextStyle(.featuredHeadline, color: LLColor.headlineText)
                 .lineSpacing(7)
                 .lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(summary)
-                .localLoopTextStyle(.articleSummary, color: .secondaryLabel)
+                .localLoopTextStyle(.articleSummary, color: LLColor.subheadlineText)
                 .lineSpacing(6)
                 .lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,6 +119,7 @@ struct FeaturedArticleCard: View {
 
 struct LLArticleCardNoImage: View {
     var sourceName: String
+    var sourceColor: Color
     var timeAgo: String
     var headline: String
     var summary: String
@@ -106,16 +138,16 @@ struct LLArticleCardNoImage: View {
 
     private var cardContent: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ArticleMetaRow(sourceName: sourceName, timeAgo: timeAgo)
+            ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
 
             Text(headline)
-                .localLoopTextStyle(.articleHeadline, color: .label)
+                .localLoopTextStyle(.articleHeadline, color: LLColor.headlineText)
                 .lineSpacing(4)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(summary)
-                .localLoopTextStyle(.articleSummary, color: .secondaryLabel)
+                .localLoopTextStyle(.articleSummary, color: LLColor.subheadlineText)
                 .lineSpacing(6)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -126,22 +158,23 @@ struct LLArticleCardNoImage: View {
 
 private struct ArticleMetaRow: View {
     var sourceName: String
+    var sourceColor: Color
     var timeAgo: String
 
     var body: some View {
         HStack(spacing: 6) {
             RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(.primary)
+                .fill(sourceColor)
                 .frame(width: 16, height: 16)
 
             Text(sourceName.uppercased())
-                .localLoopTextStyle(.metaLabel, color: .tertiaryLabel)
+                .localLoopTextStyle(.metaLabel, color: LLColor.tertiaryLabel)
 
             Text("•")
-                .localLoopTextStyle(.metaValue, color: .tertiaryLabel)
+                .localLoopTextStyle(.metaValue, color: LLColor.tertiaryLabel)
 
             Text(timeAgo)
-                .localLoopTextStyle(.metaValue, color: .tertiaryLabel)
+                .localLoopTextStyle(.metaValue, color: LLColor.tertiaryLabel)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -150,6 +183,8 @@ private struct ArticleMetaRow: View {
 #Preview("Article") {
     ArticleCard(
         sourceName: "Source Name",
+        sourceColor: LLSourceColor.color(for: "ketv"),
+        imageURL: URL(string: "https://example.com/image.jpg")!,
         timeAgo: "23 min ago",
         headline: "Article Headline Goes Here Across Two Lines Maximum",
         summary: "A brief summary of the article content, typically one to two lines of descriptive text."
@@ -159,6 +194,8 @@ private struct ArticleMetaRow: View {
 #Preview("Featured") {
     FeaturedArticleCard(
         sourceName: "Source Name",
+        sourceColor: LLSourceColor.color(for: "wowt"),
+        imageURL: URL(string: "https://example.com/image.jpg"),
         timeAgo: "12 min ago",
         headline: "Featured Headline With Larger Type for Lead Story",
         summary: "A longer summary for the featured story, providing more context for the reader about the lead article of the day."
@@ -168,6 +205,7 @@ private struct ArticleMetaRow: View {
 #Preview("No Image") {
     LLArticleCardNoImage(
         sourceName: "Source Name",
+        sourceColor: LLSourceColor.color(for: "kmtv"),
         timeAgo: "23 min ago",
         headline: "Article Headline Goes Here Across Two Lines Maximum",
         summary: "A brief summary of the article content, typically one to two lines of descriptive text for the reader."

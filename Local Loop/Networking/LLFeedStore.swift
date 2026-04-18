@@ -12,8 +12,12 @@ final class LLFeedStore {
     var lastUpdated: Date?
     var errorMessage: String?
 
-    init(apiClient: LLAPIClient = LLAPIClient()) {
-        self.apiClient = apiClient
+    init() {
+        self.apiClient = LLAPIClient()
+    }
+
+    init(apiClient: LLAPIClient? = nil) {
+        self.apiClient = apiClient ?? LLAPIClient()
     }
 
     func loadFeed(force: Bool = false) async {
