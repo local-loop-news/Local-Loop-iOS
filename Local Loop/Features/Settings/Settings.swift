@@ -127,3 +127,25 @@ enum RefreshIntervalOption: Int, CaseIterable, Identifiable {
         }
     }
 }
+
+#if DEBUG
+enum DebugEnvironmentOption: String, CaseIterable, Identifiable {
+    case local
+    case mock
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .local:
+            return "Local"
+        case .mock:
+            return "Mock"
+        }
+    }
+}
+
+extension SettingsKeys {
+    static let debugEnvironment = "settings.debugEnvironment"
+}
+#endif

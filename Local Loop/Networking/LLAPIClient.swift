@@ -72,3 +72,5 @@ struct LLAPIClient {
         return request
     }
 }
+
+extension LLAPIClient: LLBackendService {}

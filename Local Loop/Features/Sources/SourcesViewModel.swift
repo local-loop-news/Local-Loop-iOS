@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor
 @Observable
 final class SourcesViewModel {
-    @ObservationIgnored private let apiClient: LLAPIClient
+    @ObservationIgnored private let backendService: any LLBackendService
     @ObservationIgnored private let preferencesStore: SourcePreferencesStore
 
     var isLoading = false
@@ -13,12 +13,12 @@ final class SourcesViewModel {
     var sections: [SourceSection] = []
 
     init() {
-        self.apiClient = LLAPIClient()
+        self.backendService = LLBackendServiceFactory.makeDefault()
         self.preferencesStore = SourcePreferencesStore()
     }
 
-    init(apiClient: LLAPIClient? = nil, preferencesStore: SourcePreferencesStore) {
-        self.apiClient = apiClient ?? LLAPIClient()
+    init(backendService: (any LLBackendService)? = nil, preferencesStore: SourcePreferencesStore) {
+        self.backendService = backendService ?? LLBackendServiceFactory.makeDefault()
         self.preferencesStore = preferencesStore
     }
 
@@ -56,7 +56,7 @@ final class SourcesViewModel {
         defer { isLoading = false }
 
         do {
-            let response = try await apiClient.fetchSources()
+            let response = try await backendService.fetchSources(market: "omaha")
             sections = SourceSectionBuilder.buildSections(from: response.sources)
             errorMessage = nil
         } catch {

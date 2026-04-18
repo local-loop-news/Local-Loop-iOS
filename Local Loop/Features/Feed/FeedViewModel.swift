@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor
 @Observable
 final class FeedViewModel {
-    @ObservationIgnored private let apiClient: LLAPIClient
+    @ObservationIgnored private let backendService: any LLBackendService
     @ObservationIgnored private let sourcePreferencesStore: SourcePreferencesStore
 
     var selectedCategory: FeedCategory = .all
@@ -16,15 +16,15 @@ final class FeedViewModel {
     var lastUpdated: Date?
 
     init() {
-        self.apiClient = LLAPIClient()
+        self.backendService = LLBackendServiceFactory.makeDefault()
         self.sourcePreferencesStore = SourcePreferencesStore()
     }
 
     init(
-        apiClient: LLAPIClient? = nil,
+        backendService: (any LLBackendService)? = nil,
         sourcePreferencesStore: SourcePreferencesStore
     ) {
-        self.apiClient = apiClient ?? LLAPIClient()
+        self.backendService = backendService ?? LLBackendServiceFactory.makeDefault()
         self.sourcePreferencesStore = sourcePreferencesStore
     }
 
@@ -72,7 +72,11 @@ final class FeedViewModel {
         defer { isLoading = false }
 
         do {
-            let response = try await apiClient.fetchFeed(category: selectedCategory.apiValue)
+            let response = try await backendService.fetchFeed(
+                market: "omaha",
+                category: selectedCategory.apiValue,
+                source: nil
+            )
 
             let enabledArticles = response.articles.filter {
                 sourcePreferencesStore.isEnabled(sourceID: $0.sourceID)

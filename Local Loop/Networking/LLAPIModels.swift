@@ -80,6 +80,30 @@ struct LLArticleDTO: Decodable, Identifiable {
     let category: String
     let imageURL: URL?
 
+    init(
+        id: String,
+        title: String,
+        summary: String,
+        url: URL,
+        source: String,
+        sourceID: String,
+        market: String,
+        publishedAt: Date,
+        category: String,
+        imageURL: URL?
+    ) {
+        self.id = id
+        self.title = title
+        self.summary = summary
+        self.url = url
+        self.source = source
+        self.sourceID = sourceID
+        self.market = market
+        self.publishedAt = publishedAt
+        self.category = category
+        self.imageURL = imageURL
+    }
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
