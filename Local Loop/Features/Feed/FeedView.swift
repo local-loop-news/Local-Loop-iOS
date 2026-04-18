@@ -53,25 +53,17 @@ struct FeedView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 12) {
-            HStack {
-                Text("Local Loop")
-                    .localLoopTextStyle(.title, color: LLColor.headlineText)
-                Text("| Omaha")
-                    .localLoopTextStyle(.title, color: LLColor.subheadlineText)
-                Spacer(minLength: 12)
-
-                Button {
-                    isShowingSettings = true
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(LLColor.subheadlineText)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Open settings")
+        ScreenHeader(title: "Local Loop", secondaryTitle: "| Omaha") {
+            Button {
+                isShowingSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(LLColor.subheadlineText)
             }
-
+            .buttonStyle(.plain)
+            .accessibilityLabel("Open settings")
+        } bottom: {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(FeedCategory.allCases) { category in
@@ -81,11 +73,6 @@ struct FeedView: View {
                 .padding(.vertical, 2)
             }
         }
-        .padding(.top, 8)
-        .padding(.horizontal, 20)
-        .padding(.bottom, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LLColor.background)
     }
 
     private var articleContent: some View {

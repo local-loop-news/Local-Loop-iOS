@@ -91,19 +91,20 @@ struct SettingsView: View {
             }
         }
         .background(LLColor.background.ignoresSafeArea())
-        .navigationTitle("Settings")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+        .safeAreaInset(edge: .top, spacing: 0) {
+            ScreenHeader(title: "Settings") {
                 Button(action: {
                     dismiss()
                 }, label: {
                     Image(systemName: "xmark.circle")
+                        .font(.system(size: 18, weight: .medium))
                         .foregroundStyle(LLColor.headlineText)
                 })
+                .buttonStyle(.plain)
                 .accessibilityLabel("Dismiss settings")
             }
         }
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     private var textSizeBinding: Binding<TextSizeOption> {

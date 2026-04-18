@@ -19,25 +19,31 @@ struct SourcesView: View {
             }
         }
         .background(LLColor.background.ignoresSafeArea())
-        .navigationTitle("Sources")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    Task {
-                        await viewModel.refresh()
-                    }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                }
-                .accessibilityLabel("Refresh sources")
-            }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            header
         }
+        .toolbar(.hidden, for: .navigationBar)
         .task {
             await viewModel.loadIfNeeded()
         }
         .refreshable {
             await viewModel.refresh()
+        }
+    }
+
+    private var header: some View {
+        ScreenHeader(title: "Sources") {
+            Button {
+                Task {
+                    await viewModel.refresh()
+                }
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(LLColor.subheadlineText)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Refresh sources")
         }
     }
 
