@@ -80,6 +80,26 @@ struct LLArticleDTO: Decodable, Identifiable {
     let category: String
     let imageURL: URL?
 
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        id = try container.decode(String.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        summary = try container.decode(String.self, forKey: .summary)
+        url = try container.decode(URL.self, forKey: .url)
+        source = try container.decode(String.self, forKey: .source)
+        sourceID = try container.decode(String.self, forKey: .sourceID)
+        market = try container.decode(String.self, forKey: .market)
+        publishedAt = try container.decode(Date.self, forKey: .publishedAt)
+        category = try container.decode(String.self, forKey: .category)
+
+        if let imageURLString = try container.decodeIfPresent(String.self, forKey: .imageURL) {
+            imageURL = URL(string: imageURLString)
+        } else {
+            imageURL = nil
+        }
+    }
+
     enum CodingKeys: String, CodingKey {
         case id
         case title

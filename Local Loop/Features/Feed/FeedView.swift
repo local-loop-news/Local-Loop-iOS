@@ -3,6 +3,7 @@ import SwiftUI
 struct FeedView: View {
     @Environment(\.openURL) private var openURL
     @State private var viewModel = FeedViewModel()
+    @State private var failedImageArticleIDs: Set<String> = []
 
     var body: some View {
         ScrollView {
@@ -25,9 +26,11 @@ struct FeedView: View {
         }
         .task {
             await viewModel.loadIfNeeded()
+            pruneImageFailures()
         }
         .refreshable {
             await viewModel.refresh()
+            pruneImageFailures()
         }
     }
 
@@ -80,11 +83,15 @@ struct FeedView: View {
                 FeaturedArticleCard(
                     sourceName: featuredArticle.source,
                     sourceColor: featuredArticle.sourceColor,
+                    imageURL: shouldRenderImage(for: featuredArticle) ? featuredArticle.imageURL : nil,
                     timeAgo: featuredArticle.relativeTimeText,
                     headline: featuredArticle.title,
                     summary: featuredArticle.summary,
                     onTap: {
                         openURL(featuredArticle.url)
+                    },
+                    onImageFailure: {
+                        failedImageArticleIDs.insert(featuredArticle.id)
                     }
                 )
                 .padding(.horizontal, 20)
@@ -98,7 +105,7 @@ struct FeedView: View {
                         .frame(height: 1)
                         .padding(.horizontal, 20)
 
-                    if article.imageURL == nil {
+                    if shouldRenderImage(for: article) == false {
                         LLArticleCardNoImage(
                             sourceName: article.source,
                             sourceColor: article.sourceColor,
@@ -114,11 +121,15 @@ struct FeedView: View {
                         ArticleCard(
                             sourceName: article.source,
                             sourceColor: article.sourceColor,
+                            imageURL: article.imageURL!,
                             timeAgo: article.relativeTimeText,
                             headline: article.title,
                             summary: article.summary,
                             onTap: {
                                 openURL(article.url)
+                            },
+                            onImageFailure: {
+                                failedImageArticleIDs.insert(article.id)
                             }
                         )
                         .padding(.horizontal, 20)
@@ -161,6 +172,15 @@ struct FeedView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Show \(category.title) stories")
+    }
+
+    private func shouldRenderImage(for article: FeedArticle) -> Bool {
+        article.imageURL != nil && failedImageArticleIDs.contains(article.id) == false
+    }
+
+    private func pruneImageFailures() {
+        let currentIDs = Set(viewModel.articles.map(\.id))
+        failedImageArticleIDs = failedImageArticleIDs.intersection(currentIDs)
     }
 
     private func errorState(message: String) -> some View {

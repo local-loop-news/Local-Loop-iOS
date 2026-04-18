@@ -3,10 +3,12 @@ import SwiftUI
 struct ArticleCard: View {
     var sourceName: String
     var sourceColor: Color
+    var imageURL: URL
     var timeAgo: String
     var headline: String
     var summary: String
     var onTap: (() -> Void)?
+    var onImageFailure: (() -> Void)?
 
     var body: some View {
         if let onTap {
@@ -20,8 +22,8 @@ struct ArticleCard: View {
     }
 
     private var cardContent: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
                 ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
                 
                 Text(headline)
@@ -37,9 +39,18 @@ struct ArticleCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(LLColor.systemFill)
-                .frame(width: 80, height: 80)
+            LLRemoteArticleImage(
+                imageURL: imageURL,
+                cornerRadius: 4,
+                onStateChange: { state in
+                    if state == .failure {
+                        onImageFailure?()
+                    }
+                }
+            )
+            .frame(width: 80, height: 80)
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
         }
         .padding(.vertical, 16)
     }
@@ -48,10 +59,12 @@ struct ArticleCard: View {
 struct FeaturedArticleCard: View {
     var sourceName: String
     var sourceColor: Color
+    var imageURL: URL?
     var timeAgo: String
     var headline: String
     var summary: String
     var onTap: (() -> Void)?
+    var onImageFailure: (() -> Void)?
 
     var body: some View {
         if let onTap {
@@ -66,10 +79,26 @@ struct FeaturedArticleCard: View {
 
     private var cardContent: some View {
         VStack(alignment: .leading, spacing: 10) {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(LLColor.systemFill)
-                .frame(maxWidth: .infinity)
-                .frame(height: 180)
+            Group {
+                if let imageURL {
+                    LLRemoteArticleImage(
+                        imageURL: imageURL,
+                        cornerRadius: 6,
+                        onStateChange: { state in
+                            if state == .failure {
+                                onImageFailure?()
+                            }
+                        }
+                    )
+                } else {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(LLColor.systemFill)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 180)
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
 
             ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
 
@@ -155,6 +184,7 @@ private struct ArticleMetaRow: View {
     ArticleCard(
         sourceName: "Source Name",
         sourceColor: LLSourceColor.color(for: "ketv"),
+        imageURL: URL(string: "https://example.com/image.jpg")!,
         timeAgo: "23 min ago",
         headline: "Article Headline Goes Here Across Two Lines Maximum",
         summary: "A brief summary of the article content, typically one to two lines of descriptive text."
@@ -165,6 +195,7 @@ private struct ArticleMetaRow: View {
     FeaturedArticleCard(
         sourceName: "Source Name",
         sourceColor: LLSourceColor.color(for: "wowt"),
+        imageURL: URL(string: "https://example.com/image.jpg"),
         timeAgo: "12 min ago",
         headline: "Featured Headline With Larger Type for Lead Story",
         summary: "A longer summary for the featured story, providing more context for the reader about the lead article of the day."
