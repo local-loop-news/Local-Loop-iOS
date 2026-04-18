@@ -9,13 +9,13 @@ struct SettingsRowChevron: View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Text(label)
-                    .localLoopTextStyle(.callout, color: .label)
+                    .localLoopTextStyle(.callout, color: .headlineText)
 
                 Spacer(minLength: 8)
 
                 HStack(spacing: 4) {
                     Text(value)
-                        .localLoopTextStyle(.settingsValue, color: .secondaryLabel)
+                        .localLoopTextStyle(.settingsValue, color: .subheadlineText)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.tertiaryLabel)
@@ -34,7 +34,7 @@ struct SettingsRowToggle: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(label)
-                .localLoopTextStyle(.callout, color: .label)
+                .localLoopTextStyle(.callout, color: .headlineText)
 
             Spacer(minLength: 8)
 
@@ -53,12 +53,12 @@ struct SettingsRowDisplay: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(label)
-                .localLoopTextStyle(.callout, color: .label)
+                .localLoopTextStyle(.callout, color: .headlineText)
 
             Spacer(minLength: 8)
 
             Text(value)
-                .localLoopTextStyle(.settingsValue, color: .secondaryLabel)
+                .localLoopTextStyle(.settingsValue, color: .subheadlineText)
         }
         .padding(.vertical, 14)
     }
@@ -72,7 +72,7 @@ struct SettingsRowLink: View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Text(label)
-                    .localLoopTextStyle(.callout, color: .label)
+                    .localLoopTextStyle(.callout, color: .headlineText)
 
                 Spacer(minLength: 8)
 

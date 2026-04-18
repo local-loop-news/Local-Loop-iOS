@@ -13,7 +13,7 @@ struct SourceRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(sourceName)
-                    .localLoopTextStyle(.sourceName, color: .label)
+                    .localLoopTextStyle(.sourceName, color: .headlineText)
 
                 Text(sourceKind)
                     .localLoopTextStyle(.metaLabel, color: .tertiaryLabel)

@@ -22,7 +22,7 @@ struct NavigationBar: View {
             Spacer(minLength: 8)
 
             Text(source)
-                .localLoopTextStyle(.caption, color: .secondaryLabel)
+                .localLoopTextStyle(.caption, color: .subheadlineText)
 
             Spacer(minLength: 8)
 
@@ -38,7 +38,7 @@ struct NavigationBar: View {
         .background(.secondarySystemBackground)
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color.divder)
+                .fill(Color.divider)
                 .frame(height: 1)
         }
     }

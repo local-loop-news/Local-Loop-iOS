@@ -24,13 +24,13 @@ struct ArticleCard: View {
                 ArticleMetaRow(sourceName: sourceName, timeAgo: timeAgo)
                 
                 Text(headline)
-                    .localLoopTextStyle(.articleHeadline, color: .label)
+                    .localLoopTextStyle(.articleHeadline, color: .headlineText)
                     .lineSpacing(4)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(summary)
-                    .localLoopTextStyle(.articleSummary, color: .secondaryLabel)
+                    .localLoopTextStyle(.articleSummary, color: .subheadlineText)
                     .lineSpacing(6)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -72,13 +72,13 @@ struct FeaturedArticleCard: View {
             ArticleMetaRow(sourceName: sourceName, timeAgo: timeAgo)
 
             Text(headline)
-                .localLoopTextStyle(.featuredHeadline, color: .label)
+                .localLoopTextStyle(.featuredHeadline, color: .headlineText)
                 .lineSpacing(7)
                 .lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(summary)
-                .localLoopTextStyle(.articleSummary, color: .secondaryLabel)
+                .localLoopTextStyle(.articleSummary, color: .subheadlineText)
                 .lineSpacing(6)
                 .lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -109,13 +109,13 @@ struct LLArticleCardNoImage: View {
             ArticleMetaRow(sourceName: sourceName, timeAgo: timeAgo)
 
             Text(headline)
-                .localLoopTextStyle(.articleHeadline, color: .label)
+                .localLoopTextStyle(.articleHeadline, color: .headlineText)
                 .lineSpacing(4)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(summary)
-                .localLoopTextStyle(.articleSummary, color: .secondaryLabel)
+                .localLoopTextStyle(.articleSummary, color: .subheadlineText)
                 .lineSpacing(6)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
