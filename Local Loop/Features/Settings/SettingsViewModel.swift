@@ -7,6 +7,7 @@ final class SettingsViewModel {
     @ObservationIgnored private let defaults: UserDefaults
 
     var textSize: TextSizeOption
+    var appearance: AppearanceOption
     var openLinksBehavior: LinkOpenBehavior
     var refreshInterval: RefreshIntervalOption
     var showImages: Bool
@@ -17,6 +18,9 @@ final class SettingsViewModel {
 
         let storedTextSize = defaults.string(forKey: SettingsKeys.textSize)
         textSize = TextSizeOption(rawValue: storedTextSize ?? "") ?? .medium
+
+        let storedAppearance = defaults.string(forKey: SettingsKeys.appearance)
+        appearance = AppearanceOption(rawValue: storedAppearance ?? "") ?? .system
 
         let storedOpenLinksBehavior = defaults.string(forKey: SettingsKeys.openLinksBehavior)
         openLinksBehavior = LinkOpenBehavior(rawValue: storedOpenLinksBehavior ?? "") ?? .inAppBrowser
@@ -38,6 +42,11 @@ final class SettingsViewModel {
     func setTextSize(_ option: TextSizeOption) {
         textSize = option
         defaults.set(option.rawValue, forKey: SettingsKeys.textSize)
+    }
+
+    func setAppearance(_ option: AppearanceOption) {
+        appearance = option
+        defaults.set(option.rawValue, forKey: SettingsKeys.appearance)
     }
 
     func setOpenLinksBehavior(_ behavior: LinkOpenBehavior) {

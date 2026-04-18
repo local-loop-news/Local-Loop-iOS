@@ -2,6 +2,7 @@ import SwiftUI
 
 enum SettingsKeys {
     static let textSize = "settings.textSize"
+    static let appearance = "settings.appearance"
     static let openLinksBehavior = "settings.openLinksBehavior"
     static let refreshIntervalMinutes = "settings.refreshIntervalMinutes"
     static let showImages = "settings.showImages"
@@ -37,6 +38,36 @@ enum TextSizeOption: String, CaseIterable, Identifiable {
     }
 }
 
+enum AppearanceOption: String, CaseIterable, Identifiable {
+    case system
+    case light
+    case dark
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system:
+            return "System"
+        case .light:
+            return "Light"
+        case .dark:
+            return "Dark"
+        }
+    }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system:
+            return nil
+        case .light:
+            return .light
+        case .dark:
+            return .dark
+        }
+    }
+}
+
 enum LinkOpenBehavior: String, CaseIterable, Identifiable {
     case inAppBrowser
     case externalBrowser
@@ -49,6 +80,15 @@ enum LinkOpenBehavior: String, CaseIterable, Identifiable {
             return "In App"
         case .externalBrowser:
             return "External Browser"
+        }
+    }
+
+    var segmentedTitle: String {
+        switch self {
+        case .inAppBrowser:
+            return "In App"
+        case .externalBrowser:
+            return "External"
         }
     }
 }
@@ -71,6 +111,19 @@ enum RefreshIntervalOption: Int, CaseIterable, Identifiable {
             return "Every 30 min"
         case .every60Minutes:
             return "Every 60 min"
+        }
+    }
+
+    var shortTitle: String {
+        switch self {
+        case .off:
+            return "Off"
+        case .every15Minutes:
+            return "15m"
+        case .every30Minutes:
+            return "30m"
+        case .every60Minutes:
+            return "60m"
         }
     }
 }

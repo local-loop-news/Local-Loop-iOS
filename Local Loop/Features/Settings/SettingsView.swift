@@ -3,53 +3,69 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
-    private enum PickerContext {
-        case textSize
-        case openLinks
-        case refreshInterval
-    }
-
     @State private var viewModel = SettingsViewModel()
-    @State private var activePicker: PickerContext?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SectionHeader(title: "Appearance")
+                SectionHeader(title: "Reading")
                     .padding(.horizontal, 20)
 
-                SettingsRowChevron(
-                    label: "Text Size",
-                    value: viewModel.textSize.title,
-                    onTap: {
-                        activePicker = .textSize
+                SettingsSegmentedRow(label: "Appearance") {
+                    Picker("Appearance", selection: appearanceBinding) {
+                        Text(AppearanceOption.system.title)
+                            .tag(AppearanceOption.system)
+                        Text(AppearanceOption.light.title)
+                            .tag(AppearanceOption.light)
+                        Text(AppearanceOption.dark.title)
+                            .tag(AppearanceOption.dark)
                     }
-                )
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel("Appearance")
+                }
+                .padding(.horizontal, 20)
+
+                rowDivider
+                
+                SettingsSegmentedRow(label: "Text Size") {
+                    Picker("Text Size", selection: textSizeBinding) {
+                        ForEach(TextSizeOption.allCases) { option in
+                            Text(option.title).tag(option)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel("Text size")
+                }
                 .padding(.horizontal, 20)
 
                 rowDivider
 
-                SectionHeader(title: "Content")
+                SectionHeader(title: "Feed")
                     .padding(.horizontal, 20)
 
-                SettingsRowChevron(
-                    label: "Open Links",
-                    value: viewModel.openLinksBehavior.title,
-                    onTap: {
-                        activePicker = .openLinks
+                SettingsSegmentedRow(label: "Open Links") {
+                    Picker("Open Links", selection: openLinksBinding) {
+                        Text(LinkOpenBehavior.inAppBrowser.segmentedTitle)
+                            .tag(LinkOpenBehavior.inAppBrowser)
+                        Text(LinkOpenBehavior.externalBrowser.segmentedTitle)
+                            .tag(LinkOpenBehavior.externalBrowser)
                     }
-                )
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel("Open links")
+                }
                 .padding(.horizontal, 20)
 
                 rowDivider
 
-                SettingsRowChevron(
-                    label: "Refresh Interval",
-                    value: viewModel.refreshInterval.title,
-                    onTap: {
-                        activePicker = .refreshInterval
+                SettingsSegmentedRow(label: "Refresh Interval") {
+                    Picker("Refresh Interval", selection: refreshIntervalBinding) {
+                        ForEach(RefreshIntervalOption.allCases) { option in
+                            Text(option.shortTitle).tag(option)
+                        }
                     }
-                )
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel("Refresh interval")
+                }
                 .padding(.horizontal, 20)
 
                 rowDivider
@@ -88,60 +104,42 @@ struct SettingsView: View {
                 .accessibilityLabel("Dismiss settings")
             }
         }
-        .confirmationDialog(
-            "Text Size",
-            isPresented: Binding(
-                get: { activePicker == .textSize },
-                set: { isPresented in
-                    if !isPresented { activePicker = nil }
-                }
-            ),
-            titleVisibility: .visible
-        ) {
-            ForEach(TextSizeOption.allCases) { option in
-                Button(option.title) {
-                    viewModel.setTextSize(option)
-                }
-            }
+    }
 
-            Button("Cancel", role: .cancel) {}
-        }
-        .confirmationDialog(
-            "Open Links",
-            isPresented: Binding(
-                get: { activePicker == .openLinks },
-                set: { isPresented in
-                    if !isPresented { activePicker = nil }
-                }
-            ),
-            titleVisibility: .visible
-        ) {
-            ForEach(LinkOpenBehavior.allCases) { behavior in
-                Button(behavior.title) {
-                    viewModel.setOpenLinksBehavior(behavior)
-                }
+    private var textSizeBinding: Binding<TextSizeOption> {
+        Binding(
+            get: { viewModel.textSize },
+            set: { option in
+                viewModel.setTextSize(option)
             }
+        )
+    }
 
-            Button("Cancel", role: .cancel) {}
-        }
-        .confirmationDialog(
-            "Refresh Interval",
-            isPresented: Binding(
-                get: { activePicker == .refreshInterval },
-                set: { isPresented in
-                    if !isPresented { activePicker = nil }
-                }
-            ),
-            titleVisibility: .visible
-        ) {
-            ForEach(RefreshIntervalOption.allCases) { option in
-                Button(option.title) {
-                    viewModel.setRefreshInterval(option)
-                }
+    private var openLinksBinding: Binding<LinkOpenBehavior> {
+        Binding(
+            get: { viewModel.openLinksBehavior },
+            set: { behavior in
+                viewModel.setOpenLinksBehavior(behavior)
             }
+        )
+    }
 
-            Button("Cancel", role: .cancel) {}
-        }
+    private var appearanceBinding: Binding<AppearanceOption> {
+        Binding(
+            get: { viewModel.appearance },
+            set: { option in
+                viewModel.setAppearance(option)
+            }
+        )
+    }
+
+    private var refreshIntervalBinding: Binding<RefreshIntervalOption> {
+        Binding(
+            get: { viewModel.refreshInterval },
+            set: { option in
+                viewModel.setRefreshInterval(option)
+            }
+        )
     }
 
     private var rowDivider: some View {

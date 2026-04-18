@@ -64,6 +64,26 @@ struct SettingsRowDisplay: View {
     }
 }
 
+struct SettingsSegmentedRow<Content: View>: View {
+    let label: String
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(label)
+                .localLoopTextStyle(.callout, color: LLColor.headlineText)
+                .lineLimit(1)
+                .layoutPriority(1)
+
+            Spacer(minLength: 8)
+
+            content
+                .frame(maxWidth: 220)
+        }
+        .padding(.vertical, 14)
+    }
+}
+
 struct SettingsRowLink: View {
     var label: String
     var onTap: () -> Void
@@ -97,6 +117,20 @@ struct SettingsRowLink: View {
 
 #Preview("Display") {
     SettingsRowDisplay(label: "Version", value: "1.0")
+}
+
+#Preview("Segmented") {
+    @Previewable @State var selected = TextSizeOption.medium
+
+    SettingsSegmentedRow(label: "Text Size") {
+        Picker("Text Size", selection: $selected) {
+            ForEach(TextSizeOption.allCases) { option in
+                Text(option.title).tag(option)
+            }
+        }
+        .pickerStyle(.segmented)
+    }
+    .padding(.horizontal, 20)
 }
 
 #Preview("Link") {

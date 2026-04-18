@@ -2,6 +2,7 @@ import SwiftUI
 
 struct FeedView: View {
     @AppStorage(SettingsKeys.showImages) private var showsImages = true
+    @AppStorage(SettingsKeys.appearance) private var appearanceRawValue = AppearanceOption.system.rawValue
     @AppStorage(SourcePreferencesStore.changeVersionKey) private var sourcePreferenceVersion = 0
     @State private var viewModel = FeedViewModel()
     @State private var failedImageArticleIDs: Set<String> = []
@@ -47,6 +48,7 @@ struct FeedView: View {
             NavigationStack {
                 SettingsView()
             }
+            .preferredColorScheme(selectedColorScheme)
         }
     }
 
@@ -197,6 +199,10 @@ struct FeedView: View {
     private func pruneImageFailures() {
         let currentIDs = Set(viewModel.articles.map(\.id))
         failedImageArticleIDs = failedImageArticleIDs.intersection(currentIDs)
+    }
+
+    private var selectedColorScheme: ColorScheme? {
+        (AppearanceOption(rawValue: appearanceRawValue) ?? .system).colorScheme
     }
 
     private func errorState(message: String) -> some View {
