@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct LLSectionHeader: View {
+struct SectionHeader: View {
     let title: String
 
     var body: some View {
@@ -13,5 +13,5 @@ struct LLSectionHeader: View {
 }
 
 #Preview {
-    LLSectionHeader(title: "Top Stories")
+    SectionHeader(title: "Top Stories")
 }

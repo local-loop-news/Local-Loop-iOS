@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct LLSourceRow: View {
+struct SourceRow: View {
     var sourceName: String
     var sourceKind: String
     @Binding var isEnabled: Bool
@@ -31,5 +31,5 @@ struct LLSourceRow: View {
 
 #Preview {
     @Previewable @State var isEnabled = true
-    LLSourceRow(sourceName: "Source Name", sourceKind: "TV", isEnabled: $isEnabled)
+    SourceRow(sourceName: "Source Name", sourceKind: "TV", isEnabled: $isEnabled)
 }
