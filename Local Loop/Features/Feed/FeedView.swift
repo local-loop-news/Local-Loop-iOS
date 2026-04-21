@@ -2,11 +2,9 @@ import SwiftUI
 
 struct FeedView: View {
     @AppStorage(SettingsKeys.showImages) private var showsImages = true
-    @AppStorage(SettingsKeys.appearance) private var appearanceRawValue = AppearanceOption.system.rawValue
     @AppStorage(SourcePreferencesStore.changeVersionKey) private var sourcePreferenceVersion = 0
     @State private var viewModel = FeedViewModel()
     @State private var failedImageArticleIDs: Set<String> = []
-    @State private var isShowingSettings = false
 
     var body: some View {
         ScrollView {
@@ -44,25 +42,11 @@ struct FeedView: View {
                 pruneImageFailures()
             }
         }
-        .sheet(isPresented: $isShowingSettings) {
-            NavigationStack {
-                SettingsView()
-            }
-            .preferredColorScheme(selectedColorScheme)
-        }
     }
 
     private var header: some View {
         ScreenHeader(title: "Local Loop", secondaryTitle: "| Omaha") {
-            Button {
-                isShowingSettings = true
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(LLColor.subheadlineText)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Open settings")
+            EmptyView()
         } bottom: {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -186,10 +170,6 @@ struct FeedView: View {
     private func pruneImageFailures() {
         let currentIDs = Set(viewModel.articles.map(\.id))
         failedImageArticleIDs = failedImageArticleIDs.intersection(currentIDs)
-    }
-
-    private var selectedColorScheme: ColorScheme? {
-        (AppearanceOption(rawValue: appearanceRawValue) ?? .system).colorScheme
     }
 
     private func errorState(message: String) -> some View {

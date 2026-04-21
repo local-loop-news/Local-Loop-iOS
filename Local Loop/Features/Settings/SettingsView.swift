@@ -1,8 +1,6 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @Environment(\.dismiss) private var dismiss
-
     @State private var viewModel = SettingsViewModel()
 
     var body: some View {
@@ -93,15 +91,7 @@ struct SettingsView: View {
         .background(LLColor.background.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
             ScreenHeader(title: "Settings") {
-                Button(action: {
-                    dismiss()
-                }, label: {
-                    Image(systemName: "xmark.circle")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(LLColor.headlineText)
-                })
-                .buttonStyle(.plain)
-                .accessibilityLabel("Dismiss settings")
+                EmptyView()
             }
         }
         .toolbar(.hidden, for: .navigationBar)

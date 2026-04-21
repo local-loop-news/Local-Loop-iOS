@@ -8,8 +8,43 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var isShowingSplash = true
+
     var body: some View {
-        AppRootView()
+        ZStack {
+            AppRootView()
+
+            if isShowingSplash {
+                SplashView()
+                    .transition(.opacity)
+            }
+        }
+        .task {
+            await bootstrapApp()
+        }
+    }
+
+    private func bootstrapApp() async {
+        async let minimumDelay: Void = ensureMinimumSplashTime()
+        async let initialLoad: Void = performInitialLoad()
+
+        _ = await (minimumDelay, initialLoad)
+
+        await MainActor.run {
+            withAnimation(.easeOut(duration: 0.25)) {
+                isShowingSplash = false
+            }
+        }
+    }
+
+    private func performInitialLoad() async {
+        let backendService = LLBackendServiceFactory.makeDefault()
+
+        _ = try? await backendService.fetchSources(market: "omaha")
+    }
+
+    private func ensureMinimumSplashTime() async {
+        try? await Task.sleep(for: .milliseconds(800))
     }
 }
 

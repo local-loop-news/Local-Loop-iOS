@@ -28,6 +28,12 @@ struct AppRootView: View {
                     LivePlaceholderView()
                 }
             }
+
+            Tab(AppTab.settings.title, systemImage: AppTab.settings.icon, value: AppTab.settings) {
+                NavigationStack {
+                    SettingsView()
+                }
+            }
         }
         .dynamicTypeSize(selectedDynamicTypeSize)
         .preferredColorScheme(selectedColorScheme)
