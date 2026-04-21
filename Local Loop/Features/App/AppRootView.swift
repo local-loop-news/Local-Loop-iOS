@@ -11,19 +11,19 @@ struct AppRootView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            Tab(AppTab.feed.title, systemImage: AppTab.feed.systemImageName, value: AppTab.feed) {
+            Tab(AppTab.feed.title, systemImage: AppTab.feed.icon, value: AppTab.feed) {
                 NavigationStack {
                     FeedView()
                 }
             }
 
-            Tab(AppTab.sources.title, systemImage: AppTab.sources.systemImageName, value: AppTab.sources) {
+            Tab(AppTab.sources.title, systemImage: AppTab.sources.icon, value: AppTab.sources) {
                 NavigationStack {
                     SourcesView()
                 }
             }
 
-            Tab(AppTab.live.title, systemImage: AppTab.live.systemImageName, value: AppTab.live) {
+            Tab(AppTab.live.title, systemImage: AppTab.live.icon, value: AppTab.live) {
                 NavigationStack {
                     LivePlaceholderView()
                 }

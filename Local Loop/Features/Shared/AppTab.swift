@@ -19,14 +19,14 @@ enum AppTab: Hashable {
         }
     }
 
-    var systemImageName: String {
+    var icon: String {
         switch self {
         case .feed:
-            return "dot.radiowaves.up.forward"
+            return "newspaper"
         case .live:
             return "antenna.radiowaves.left.and.right"
         case .sources:
-            return "newspaper"
+            return "building.columns"
         case .saved:
             return "bookmark"
         }
