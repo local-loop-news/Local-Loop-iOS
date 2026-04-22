@@ -16,7 +16,7 @@ struct CallToActionCard: View {
 
     init(
         title: String = "No ads, no algorithms. Just the news.",
-        message: String = "This app is built and maintained locally in Omaha. Your support helps keep this an ad-free experience for everyone.",
+        message: String = "Donations help maintain the app and keep it an ad-free experience for everyone.",
         buttonTitle: String = "Donate",
         buttonSystemImage: String = "heart.fill",
         action: @escaping () -> Void = {}
@@ -29,15 +29,13 @@ struct CallToActionCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(spacing: 16) {
             Text(title)
-                .localLoopTextStyle(.articleHeadline, color: LLColor.fixedLight())
-                .fixedSize(horizontal: false, vertical: true)
+                .localLoopTextStyle(.articleHeadline, color: fixedHeadlineColor)
 
             Text(message)
                 .localLoopTextStyle(.callout, color: fixedBodyColor)
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.center)
 
             Button(action: action) {
                 Label(buttonTitle, systemImage: buttonSystemImage)

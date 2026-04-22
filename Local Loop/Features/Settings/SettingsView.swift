@@ -78,17 +78,12 @@ struct SettingsView: View {
                     )
                 )
                 .padding(.horizontal, 20)
-
-                rowDivider
-
-                SectionHeader(title: "About")
-                    .padding(.horizontal, 20)
-
-                SettingsRowDisplay(label: "Version", value: viewModel.appVersionLabel)
-                    .padding(.horizontal, 20)
-                
+                                
                 CallToActionCard()
                     .padding(.horizontal, 16)
+                
+                SettingsRowDisplay(label: "Version", value: viewModel.appVersionLabel)
+                    .padding(.horizontal, 20)
             }
         }
         .background(LLColor.background.ignoresSafeArea())
