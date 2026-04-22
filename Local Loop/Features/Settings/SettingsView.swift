@@ -87,7 +87,8 @@ struct SettingsView: View {
                 SettingsRowDisplay(label: "Version", value: viewModel.appVersionLabel)
                     .padding(.horizontal, 20)
                 
-                Spacer(minLength: 40)
+                CallToActionCard()
+                    .padding(.horizontal, 16)
             }
         }
         .background(LLColor.background.ignoresSafeArea())
@@ -97,27 +98,6 @@ struct SettingsView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .safeAreaBar(edge: .bottom) {
-            Button(action: {}) {
-                Text("Donate")
-                    .localLoopTextStyle(.headline, color: .white)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 52)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(.primaryAccentAccent)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(.white.opacity(0.14), lineWidth: 1)
-                    )
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 20)
-            .padding(.top, 14)
-            .padding(.bottom, 12)
-            .accessibilityLabel("Donate")
-        }
     }
 
     private var textSizeBinding: Binding<TextSizeOption> {
