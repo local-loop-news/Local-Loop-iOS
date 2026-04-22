@@ -64,7 +64,6 @@ struct FeedView: View {
             if !viewModel.sourceFailures.isEmpty {
                 Text("Some sources are currently unavailable.")
                     .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
-                    .padding(.horizontal, 20)
                     .padding(.top, 12)
             }
 
@@ -83,7 +82,6 @@ struct FeedView: View {
                     )
                 }
                 .buttonStyle(.plain)
-                .padding(.horizontal, 20)
                 .padding(.vertical, 16)
             }
 
@@ -92,7 +90,6 @@ struct FeedView: View {
                     Rectangle()
                         .fill(LLColor.divider)
                         .frame(height: 1)
-                        .padding(.horizontal, 20)
 
                     if shouldRenderImage(for: article) == false {
                         NavigationLink(value: article) {
@@ -105,7 +102,6 @@ struct FeedView: View {
                             )
                         }
                         .buttonStyle(.plain)
-                        .padding(.horizontal, 20)
                     } else {
                         NavigationLink(value: article) {
                             ArticleCard(
@@ -121,16 +117,16 @@ struct FeedView: View {
                             )
                         }
                         .buttonStyle(.plain)
-                        .padding(.horizontal, 20)
                     }
                 }
             } else if !viewModel.hasContent {
                 Text("No stories available right now.")
                     .localLoopTextStyle(.body, color: LLColor.subheadlineText)
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.top, 64)
+                .padding(.top, 64)
             }
         }
+        .padding(.horizontal, 16)
     }
 
     private func categoryButton(_ category: FeedCategory) -> some View {

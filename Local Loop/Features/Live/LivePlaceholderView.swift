@@ -15,8 +15,8 @@ struct LivePlaceholderView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 64)
-                .padding(.horizontal, 24)
             }
+            .padding(.horizontal, 16)
         }
         .background(LLColor.background.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {

@@ -49,7 +49,7 @@ struct ScreenHeader: View {
             }
         }
         .padding(.top, 8)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .padding(.bottom, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(LLColor.background)
@@ -87,4 +87,3 @@ struct ScreenHeader: View {
         }
     }
 }
-

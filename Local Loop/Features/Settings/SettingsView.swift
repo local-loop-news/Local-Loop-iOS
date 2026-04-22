@@ -7,7 +7,6 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 SectionHeader(title: "Reading")
-                    .padding(.horizontal, 20)
 
                 SettingsSegmentedRow(label: "Appearance") {
                     Picker("Appearance", selection: appearanceBinding) {
@@ -21,7 +20,6 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
                     .accessibilityLabel("Appearance")
                 }
-                .padding(.horizontal, 20)
 
                 rowDivider
                 
@@ -34,12 +32,10 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
                     .accessibilityLabel("Text size")
                 }
-                .padding(.horizontal, 20)
 
                 rowDivider
 
                 SectionHeader(title: "Feed")
-                    .padding(.horizontal, 20)
 
                 SettingsSegmentedRow(label: "Open Links") {
                     Picker("Open Links", selection: openLinksBinding) {
@@ -51,7 +47,6 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
                     .accessibilityLabel("Open links")
                 }
-                .padding(.horizontal, 20)
 
                 rowDivider
 
@@ -64,7 +59,6 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
                     .accessibilityLabel("Refresh interval")
                 }
-                .padding(.horizontal, 20)
 
                 rowDivider
 
@@ -77,14 +71,13 @@ struct SettingsView: View {
                         }
                     )
                 )
-                .padding(.horizontal, 20)
-                                
+                                 
                 CallToActionCard()
-                    .padding(.horizontal, 16)
+                    .padding(.vertical, 24)
                 
                 SettingsRowDisplay(label: "Version", value: viewModel.appVersionLabel)
-                    .padding(.horizontal, 20)
             }
+            .padding(.horizontal, 16)
         }
         .background(LLColor.background.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -135,7 +128,6 @@ struct SettingsView: View {
         Rectangle()
             .fill(LLColor.divider)
             .frame(height: 1)
-            .padding(.horizontal, 20)
     }
 }
 

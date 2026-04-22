@@ -51,7 +51,6 @@ struct SourcesView: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(viewModel.sections) { section in
                 SectionHeader(title: section.title)
-                    .padding(.horizontal, 20)
 
                 ForEach(section.sources) { source in
                     SourceRow(
@@ -60,15 +59,14 @@ struct SourcesView: View {
                         sourceKind: source.kindDisplayName,
                         isEnabled: viewModel.bindingForToggle(sourceID: source.id)
                     )
-                    .padding(.horizontal, 20)
 
                     Rectangle()
                         .fill(LLColor.divider)
                         .frame(height: 1)
-                        .padding(.horizontal, 20)
                 }
             }
         }
+        .padding(.horizontal, 16)
         .padding(.bottom, 24)
     }
 
