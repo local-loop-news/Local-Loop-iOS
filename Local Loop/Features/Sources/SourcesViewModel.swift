@@ -7,6 +7,7 @@ import SwiftUI
 final class SourcesViewModel {
     @ObservationIgnored private let backendService: any LLBackendService
     @ObservationIgnored private let preferencesStore: SourcePreferencesStore
+    @ObservationIgnored private let analytics: any AnalyticsClient
 
     var isLoading = false
     var errorMessage: String?
@@ -15,11 +16,17 @@ final class SourcesViewModel {
     init() {
         self.backendService = LLBackendServiceFactory.makeDefault()
         self.preferencesStore = SourcePreferencesStore()
+        self.analytics = LLAnalyticsFactory.makeDefault()
     }
 
-    init(backendService: (any LLBackendService)? = nil, preferencesStore: SourcePreferencesStore) {
+    init(
+        backendService: (any LLBackendService)? = nil,
+        preferencesStore: SourcePreferencesStore,
+        analytics: (any AnalyticsClient)? = nil
+    ) {
         self.backendService = backendService ?? LLBackendServiceFactory.makeDefault()
         self.preferencesStore = preferencesStore
+        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
     }
 
     func loadIfNeeded() async {
@@ -70,6 +77,7 @@ final class SourcesViewModel {
 
     private func setSourceEnabled(sourceID: String, isEnabled: Bool) {
         preferencesStore.setEnabled(sourceID: sourceID, isEnabled: isEnabled)
+        analytics.track(.sourceToggled(sourceID: sourceID, enabled: isEnabled))
     }
 }
 

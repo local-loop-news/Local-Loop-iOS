@@ -38,7 +38,7 @@ struct FeedView: View {
         }
         .onChange(of: sourcePreferenceVersion) {
             Task {
-                await viewModel.refresh()
+                await viewModel.refreshForSourcePreferencesChange()
                 pruneImageFailures()
             }
         }

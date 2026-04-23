@@ -5,6 +5,7 @@ import Observation
 @Observable
 final class SettingsViewModel {
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let analytics: any AnalyticsClient
 
     var textSize: TextSizeOption
     var appearance: AppearanceOption
@@ -13,8 +14,13 @@ final class SettingsViewModel {
     var showImages: Bool
     let appVersionLabel: String
 
-    init(defaults: UserDefaults = .standard, bundle: Bundle = .main) {
+    init(
+        defaults: UserDefaults = .standard,
+        bundle: Bundle = .main,
+        analytics: (any AnalyticsClient)? = nil
+    ) {
         self.defaults = defaults
+        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
 
         let storedTextSize = defaults.string(forKey: SettingsKeys.textSize)
         textSize = TextSizeOption(rawValue: storedTextSize ?? "") ?? .medium
@@ -42,25 +48,51 @@ final class SettingsViewModel {
     func setTextSize(_ option: TextSizeOption) {
         textSize = option
         defaults.set(option.rawValue, forKey: SettingsKeys.textSize)
+        analytics.track(.settingChanged(name: AnalyticsUserPropertyKey.textSize.rawValue, value: option.rawValue))
+        analytics.setUserProperty(option.rawValue, for: .textSize)
     }
 
     func setAppearance(_ option: AppearanceOption) {
         appearance = option
         defaults.set(option.rawValue, forKey: SettingsKeys.appearance)
+        analytics.track(.settingChanged(name: AnalyticsUserPropertyKey.appearance.rawValue, value: option.rawValue))
+        analytics.setUserProperty(option.rawValue, for: .appearance)
     }
 
     func setOpenLinksBehavior(_ behavior: LinkOpenBehavior) {
         openLinksBehavior = behavior
         defaults.set(behavior.rawValue, forKey: SettingsKeys.openLinksBehavior)
+        analytics.track(
+            .settingChanged(
+                name: AnalyticsUserPropertyKey.openLinksBehavior.rawValue,
+                value: behavior.rawValue
+            )
+        )
+        analytics.setUserProperty(behavior.rawValue, for: .openLinksBehavior)
     }
 
     func setRefreshInterval(_ option: RefreshIntervalOption) {
         refreshInterval = option
         defaults.set(option.rawValue, forKey: SettingsKeys.refreshIntervalMinutes)
+        analytics.track(
+            .settingChanged(
+                name: AnalyticsUserPropertyKey.refreshIntervalMinutes.rawValue,
+                value: String(option.rawValue)
+            )
+        )
+        analytics.setUserProperty(String(option.rawValue), for: .refreshIntervalMinutes)
     }
 
     func setShowImages(_ isEnabled: Bool) {
         showImages = isEnabled
         defaults.set(isEnabled, forKey: SettingsKeys.showImages)
+        let value = isEnabled ? "true" : "false"
+        analytics.track(
+            .settingChanged(
+                name: AnalyticsUserPropertyKey.showImages.rawValue,
+                value: value
+            )
+        )
+        analytics.setUserProperty(value, for: .showImages)
     }
 }

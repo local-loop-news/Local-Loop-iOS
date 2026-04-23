@@ -1,0 +1,24 @@
+[debug] [2026-04-23T00:42:37.301Z] ----------------------------------------------------------------------
+[debug] [2026-04-23T00:42:37.302Z] Command:       /opt/homebrew/Cellar/node/25.6.0/bin/node /opt/homebrew/bin/firebase apps:create ios Local Loop iOS Dev --bundle-id com.mitschlagel.Local-Loop --project local-loop-dev
+[debug] [2026-04-23T00:42:37.302Z] CLI Version:   15.15.0
+[debug] [2026-04-23T00:42:37.302Z] Platform:      darwin
+[debug] [2026-04-23T00:42:37.302Z] Node Version:  v25.6.0
+[debug] [2026-04-23T00:42:37.302Z] Time:          Wed Apr 22 2026 19:42:37 GMT-0500 (Central Daylight Time)
+[debug] [2026-04-23T00:42:37.302Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-04-23T00:42:37.315Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-04-23T00:42:37.315Z] > authorizing via signed-in user (spencerjonesstudio@gmail.com)
+[info] Create your IOS app in project local-loop-dev:
+[debug] [2026-04-23T00:42:49.717Z] Checked if tokens are valid: true, expires at: 1776908344748
+[debug] [2026-04-23T00:42:49.717Z] Checked if tokens are valid: true, expires at: 1776908344748
+[debug] [2026-04-23T00:42:49.718Z] >>> [apiv2][query] POST https://firebase.googleapis.com/v1beta1/projects/local-loop-dev/iosApps [none]
+[debug] [2026-04-23T00:42:49.718Z] >>> [apiv2][body] POST https://firebase.googleapis.com/v1beta1/projects/local-loop-dev/iosApps {"displayName":"Local Loop iOS Dev","bundleId":"com.mitschlagel.Local-Loop","appStoreId":"sjonesdrums@gmail.com"}
+[debug] [2026-04-23T00:42:50.238Z] <<< [apiv2][status] POST https://firebase.googleapis.com/v1beta1/projects/local-loop-dev/iosApps 400
+[debug] [2026-04-23T00:42:50.239Z] <<< [apiv2][body] POST https://firebase.googleapis.com/v1beta1/projects/local-loop-dev/iosApps {"error":{"code":400,"message":"Request contains an invalid argument.","status":"INVALID_ARGUMENT"}}
+[debug] [2026-04-23T00:42:50.240Z] Request to https://firebase.googleapis.com/v1beta1/projects/local-loop-dev/iosApps had HTTP Error: 400, Request contains an invalid argument.
+[debug] [2026-04-23T00:42:50.242Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects/local-loop-dev/iosApps had HTTP Error: 400, Request contains an invalid argument.
+    at responseToError (/opt/homebrew/lib/node_modules/firebase-tools/lib/responseToError.js:53:12)
+    at RetryOperation._fn (/opt/homebrew/lib/node_modules/firebase-tools/lib/apiv2.js:333:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[error] 
+[error] Error: Failed to create iOS app for project local-loop-dev. See firebase-debug.log for more info.

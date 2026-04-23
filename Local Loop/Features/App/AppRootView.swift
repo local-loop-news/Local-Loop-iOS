@@ -8,6 +8,11 @@ struct AppRootView: View {
     @State private var isShowingDebugMenu = false
 #endif
     @State private var selectedTab: AppTab = .feed
+    private let analytics: any AnalyticsClient
+
+    init(analytics: (any AnalyticsClient)? = nil) {
+        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
+    }
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -37,6 +42,12 @@ struct AppRootView: View {
         }
         .dynamicTypeSize(selectedDynamicTypeSize)
         .preferredColorScheme(selectedColorScheme)
+        .onAppear {
+            analytics.track(.tabSelected(tab: selectedTab.analyticsName))
+        }
+        .onChange(of: selectedTab) {
+            analytics.track(.tabSelected(tab: selectedTab.analyticsName))
+        }
 #if DEBUG
         .id(debugEnvironmentRawValue)
         .sheet(isPresented: $isShowingDebugMenu) {

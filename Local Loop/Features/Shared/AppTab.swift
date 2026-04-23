@@ -36,4 +36,19 @@ enum AppTab: Hashable {
             return "gearshape"
         }
     }
+
+    var analyticsName: String {
+        switch self {
+        case .feed:
+            return "feed"
+        case .sources:
+            return "sources"
+        case .saved:
+            return "saved"
+        case .live:
+            return "live"
+        case .settings:
+            return "settings"
+        }
+    }
 }

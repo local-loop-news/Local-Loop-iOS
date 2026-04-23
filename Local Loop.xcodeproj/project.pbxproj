@@ -6,6 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		F74392E92F99A57F000DCAA6 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = F74392E82F99A57F000DCAA6 /* FirebaseAnalytics */; };
+		F74392EB2F99A57F000DCAA6 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = F74392EA2F99A57F000DCAA6 /* FirebaseCore */; };
+		F74392ED2F99A57F000DCAA6 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = F74392EC2F99A57F000DCAA6 /* FirebaseCrashlytics */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		F7F9F3AC2F8F232E0056EF4C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +58,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F74392ED2F99A57F000DCAA6 /* FirebaseCrashlytics in Frameworks */,
+				F74392EB2F99A57F000DCAA6 /* FirebaseCore in Frameworks */,
+				F74392E92F99A57F000DCAA6 /* FirebaseAnalytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -102,6 +111,7 @@
 				F7F9F39A2F8F232D0056EF4C /* Sources */,
 				F7F9F39B2F8F232D0056EF4C /* Frameworks */,
 				F7F9F39C2F8F232D0056EF4C /* Resources */,
+				F74392EE2F99A5FC000DCAA6 /* Crashlytics DSYM Upload Script */,
 			);
 			buildRules = (
 			);
@@ -112,6 +122,9 @@
 			);
 			name = "Local Loop";
 			packageProductDependencies = (
+				F74392E82F99A57F000DCAA6 /* FirebaseAnalytics */,
+				F74392EA2F99A57F000DCAA6 /* FirebaseCore */,
+				F74392EC2F99A57F000DCAA6 /* FirebaseCrashlytics */,
 			);
 			productName = "Local Loop";
 			productReference = F7F9F39E2F8F232D0056EF4C /* Local Loop.app */;
@@ -195,6 +208,9 @@
 			);
 			mainGroup = F7F9F3952F8F232D0056EF4C;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F74392E72F99A57F000DCAA6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F7F9F39F2F8F232D0056EF4C /* Products */;
 			projectDirPath = "";
@@ -230,6 +246,33 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F74392EE2F99A5FC000DCAA6 /* Crashlytics DSYM Upload Script */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info-${CONFIGURATION}.plist",
+				"${TARGET_BUILD_DIR}/${EXECUTABLE_PATH}",
+				"${PROJECT_DIR}/Local Loop/Firebase/GoogleService-Info-${CONFIGURATION}.plist",
+			);
+			name = "Crashlytics DSYM Upload Script";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\" \\\n-gsp \"${PROJECT_DIR}/Local Loop/Firebase/GoogleService-Info-${CONFIGURATION}.plist\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		F7F9F39A2F8F232D0056EF4C /* Sources */ = {
@@ -582,6 +625,35 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F74392E72F99A57F000DCAA6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.12.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F74392E82F99A57F000DCAA6 /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F74392E72F99A57F000DCAA6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		F74392EA2F99A57F000DCAA6 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F74392E72F99A57F000DCAA6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		F74392EC2F99A57F000DCAA6 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F74392E72F99A57F000DCAA6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F7F9F3962F8F232D0056EF4C /* Project object */;
 }

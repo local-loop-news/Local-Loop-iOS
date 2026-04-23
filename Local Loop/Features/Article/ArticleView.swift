@@ -7,6 +7,13 @@ struct ArticleView: View {
     let article: FeedArticle
 
     @State private var isShowingInAppBrowser = false
+    @State private var didTrackArticleOpen = false
+    private let analytics: any AnalyticsClient
+
+    init(article: FeedArticle, analytics: (any AnalyticsClient)? = nil) {
+        self.article = article
+        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
+    }
 
     var body: some View {
         ScrollView {
@@ -72,6 +79,20 @@ struct ArticleView: View {
             InAppBrowserView(url: article.url)
                 .ignoresSafeArea()
         }
+        .onAppear {
+            if didTrackArticleOpen {
+                return
+            }
+
+            didTrackArticleOpen = true
+            analytics.track(
+                .articleOpened(
+                    sourceID: article.sourceID,
+                    category: article.category,
+                    hasImage: article.imageURL != nil
+                )
+            )
+        }
     }
 
     private var linkBehavior: LinkOpenBehavior {
@@ -79,12 +100,24 @@ struct ArticleView: View {
     }
 
     private func openOriginalStory() {
+        let openMode: String
+
         switch linkBehavior {
         case .inAppBrowser:
+            openMode = "in_app"
             isShowingInAppBrowser = true
         case .externalBrowser:
+            openMode = "external"
             openURL(article.url)
         }
+
+        analytics.track(
+            .articleReadFullStoryTapped(
+                sourceID: article.sourceID,
+                category: article.category,
+                openMode: openMode
+            )
+        )
     }
 }
 
