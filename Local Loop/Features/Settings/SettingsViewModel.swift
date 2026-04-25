@@ -95,4 +95,12 @@ final class SettingsViewModel {
         )
         analytics.setUserProperty(value, for: .showImages)
     }
+
+    func trackSupportCTAViewed(state: String) {
+        analytics.track(.supportCTAViewed(state: state))
+    }
+
+    func trackSupportCTATapped(state: String, action: String) {
+        analytics.track(.supportCTATapped(state: state, action: action))
+    }
 }

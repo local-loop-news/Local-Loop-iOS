@@ -15,6 +15,12 @@ enum AnalyticsEvent {
     case articleReadFullStoryTapped(sourceID: String, category: String, openMode: String)
     case sourceToggled(sourceID: String, enabled: Bool)
     case settingChanged(name: String, value: String)
+    case supportCTAViewed(state: String)
+    case supportCTATapped(state: String, action: String)
+    case supportPurchaseStarted(productID: String, productType: String)
+    case supportPurchaseSucceeded(productID: String, productType: String)
+    case supportPurchaseCancelled(productID: String, productType: String)
+    case supportPurchaseFailed(productID: String, productType: String, errorType: String)
 
     var name: String {
         switch self {
@@ -34,6 +40,18 @@ enum AnalyticsEvent {
             return "source_toggled"
         case .settingChanged:
             return "setting_changed"
+        case .supportCTAViewed:
+            return "support_cta_viewed"
+        case .supportCTATapped:
+            return "support_cta_tapped"
+        case .supportPurchaseStarted:
+            return "support_purchase_started"
+        case .supportPurchaseSucceeded:
+            return "support_purchase_succeeded"
+        case .supportPurchaseCancelled:
+            return "support_purchase_cancelled"
+        case .supportPurchaseFailed:
+            return "support_purchase_failed"
         }
     }
 
@@ -78,6 +96,34 @@ enum AnalyticsEvent {
             return [
                 "setting_name": name,
                 "value": value,
+            ]
+        case let .supportCTAViewed(state):
+            return ["state": state]
+        case let .supportCTATapped(state, action):
+            return [
+                "state": state,
+                "action": action,
+            ]
+        case let .supportPurchaseStarted(productID, productType):
+            return [
+                "product_id": productID,
+                "product_type": productType,
+            ]
+        case let .supportPurchaseSucceeded(productID, productType):
+            return [
+                "product_id": productID,
+                "product_type": productType,
+            ]
+        case let .supportPurchaseCancelled(productID, productType):
+            return [
+                "product_id": productID,
+                "product_type": productType,
+            ]
+        case let .supportPurchaseFailed(productID, productType, errorType):
+            return [
+                "product_id": productID,
+                "product_type": productType,
+                "error_type": errorType,
             ]
         }
     }

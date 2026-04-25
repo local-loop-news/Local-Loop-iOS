@@ -12,29 +12,35 @@ struct CallToActionCard: View {
     let message: String
     let buttonTitle: String
     let buttonSystemImage: String
+    let buttonAccessibilityHint: String
     let action: () -> Void
 
     init(
         title: String = "No ads, no algorithms. Just the news.",
-        message: String = "Donations help maintain the app and keep it an ad-free experience for everyone.",
+        message: String = """
+        Local Loop is made right here in Omaha. 
+        Your support helps maintain the app and keep it an ad-free experience for everyone.
+        """,
         buttonTitle: String = "Donate",
         buttonSystemImage: String = "heart.fill",
+        buttonAccessibilityHint: String = "Opens donation options",
         action: @escaping () -> Void = {}
     ) {
         self.title = title
         self.message = message
         self.buttonTitle = buttonTitle
         self.buttonSystemImage = buttonSystemImage
+        self.buttonAccessibilityHint = buttonAccessibilityHint
         self.action = action
     }
 
     var body: some View {
         VStack(spacing: 16) {
             Text(title)
-                .localLoopTextStyle(.articleHeadline, color: fixedHeadlineColor)
+                .localLoopTextStyle(.articleHeadline, color: .headlineText)
 
             Text(message)
-                .localLoopTextStyle(.callout, color: fixedBodyColor)
+                .localLoopTextStyle(.body, color: .bodyText)
                 .multilineTextAlignment(.center)
 
             Button(action: action) {
@@ -54,7 +60,7 @@ struct CallToActionCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(buttonTitle)
-            .accessibilityHint("Opens donation options")
+            .accessibilityHint(buttonAccessibilityHint)
         }
         .padding(16)
         .background(
@@ -65,14 +71,6 @@ struct CallToActionCard: View {
                         .stroke(LLColor.divider, lineWidth: 1)
                 )
         )
-    }
-
-    private var fixedHeadlineColor: Color {
-        Color(red: 26.0 / 255.0, green: 26.0 / 255.0, blue: 26.0 / 255.0)
-    }
-    
-    private var fixedBodyColor: Color {
-        Color(red: 68.0 / 255.0, green: 68.0 / 255.0, blue: 68.0 / 255.0)
     }
 }
 

@@ -2,6 +2,10 @@ import SwiftUI
 
 struct SettingsView: View {
     @State private var viewModel = SettingsViewModel()
+    @State private var supportStore = SupportStore()
+    @State private var isShowingSupportSheet = false
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ScrollView {
@@ -72,7 +76,7 @@ struct SettingsView: View {
                     )
                 )
                                  
-                CallToActionCard()
+                supportCard
                     .padding(.vertical, 24)
                 
                 SettingsRowDisplay(label: "Version", value: viewModel.appVersionLabel)
@@ -86,6 +90,57 @@ struct SettingsView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $isShowingSupportSheet) {
+            SupportSheetView(supportStore: supportStore)
+        }
+        .task {
+            await supportStore.loadProducts()
+            await supportStore.refreshSubscriptionStatus()
+            trackSupportCTAView()
+        }
+        .task {
+            await supportStore.observeTransactionUpdates()
+        }
+        .onChange(of: supportStore.hasActiveSubscription) {
+            trackSupportCTAView()
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active {
+                Task {
+                    await supportStore.refreshSubscriptionStatus()
+                }
+            }
+        }
+    }
+
+    private var supportCard: some View {
+        if supportStore.hasActiveSubscription {
+            CallToActionCard(
+                title: "Thank you for supporting Local Loop",
+                message: "Your subscription helps keep Local Loop ad-free and community-focused for everyone.",
+                buttonTitle: "Manage Subscription",
+                buttonSystemImage: "person.crop.circle.badge.checkmark",
+                buttonAccessibilityHint: "Opens App Store subscription management",
+                action: {
+                    viewModel.trackSupportCTATapped(state: "subscribed", action: "manage_subscription")
+                    if let manageURL = URL(string: "https://apps.apple.com/account/subscriptions") {
+                        openURL(manageURL)
+                    }
+                }
+            )
+        } else {
+            CallToActionCard(
+                action: {
+                    viewModel.trackSupportCTATapped(state: "not_subscribed", action: "open_support_sheet")
+                    isShowingSupportSheet = true
+                }
+            )
+        }
+    }
+
+    private func trackSupportCTAView() {
+        let state = supportStore.hasActiveSubscription ? "subscribed" : "not_subscribed"
+        viewModel.trackSupportCTAViewed(state: state)
     }
 
     private var textSizeBinding: Binding<TextSizeOption> {

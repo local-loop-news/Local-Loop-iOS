@@ -1,0 +1,99 @@
+{
+  "identifier" : "LocalLoopSupportConfig",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "tip-small",
+      "localizations" : [
+        {
+          "description" : "Support Local Loop with a small one-time tip.",
+          "displayName" : "Small Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "tip_small",
+      "referenceName" : "Small Tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : false,
+      "internalID" : "tip-medium",
+      "localizations" : [
+        {
+          "description" : "Support Local Loop with a medium one-time tip.",
+          "displayName" : "Medium Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "tip_medium",
+      "referenceName" : "Medium Tip",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "24.99",
+      "familyShareable" : false,
+      "internalID" : "tip-large",
+      "localizations" : [
+        {
+          "description" : "Support Local Loop with a large one-time tip.",
+          "displayName" : "Large Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "tip_large",
+      "referenceName" : "Large Tip",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "A3E57B98-2BD5-4F98-A344-C14D0E43CF8F",
+    "_developerTeamID" : "TEAMIDPLACEHOLDER",
+    "_failTransactionsEnabled" : false,
+    "_lastSynchronizedDate" : 735067200,
+    "_storefront" : "USA",
+    "_timeRate" : 1
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "supporter-group",
+      "localizations" : [
+        {
+          "description" : "Monthly support for Local Loop",
+          "displayName" : "Supporter",
+          "locale" : "en_US"
+        }
+      ],
+      "name" : "Supporter",
+      "subscriptions" : [
+        {
+          "displayPrice" : "4.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "support-monthly",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Become a monthly supporter of Local Loop.",
+              "displayName" : "Monthly Support",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "support_monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Monthly Support",
+          "subscriptionGroupID" : "supporter-group",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

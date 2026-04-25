@@ -1,0 +1,214 @@
+import Foundation
+import Observation
+import StoreKit
+
+@MainActor
+@Observable
+final class SupportStore {
+    private let defaults: UserDefaults
+    private let analytics: any AnalyticsClient
+
+    private(set) var tipProducts: [Product] = []
+    private(set) var subscriptionProducts: [Product] = []
+    private(set) var hasActiveSubscription: Bool
+    private(set) var isLoadingProducts = false
+    private(set) var isRefreshingSubscriptionStatus = false
+    var purchaseInFlightProductID: String?
+
+    init(defaults: UserDefaults = .standard, analytics: (any AnalyticsClient)? = nil) {
+        self.defaults = defaults
+        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
+        hasActiveSubscription = defaults.bool(forKey: SettingsKeys.hasActiveSupportSubscription)
+    }
+
+    func loadProducts() async {
+        guard !isLoadingProducts else { return }
+
+        isLoadingProducts = true
+        defer { isLoadingProducts = false }
+
+        do {
+            let products = try await Product.products(for: Self.allProductIDs)
+
+            tipProducts = products
+                .filter { $0.type == .consumable }
+                .sorted { $0.price < $1.price }
+
+            subscriptionProducts = products
+                .filter { $0.type == .autoRenewable }
+                .sorted { $0.price < $1.price }
+        } catch {
+            tipProducts = []
+            subscriptionProducts = []
+
+            analytics.track(
+                .supportPurchaseFailed(
+                    productID: "products_load",
+                    productType: "catalog",
+                    errorType: analyticsErrorType(for: error)
+                )
+            )
+        }
+    }
+
+    func refreshSubscriptionStatus() async {
+        guard !isRefreshingSubscriptionStatus else { return }
+
+        isRefreshingSubscriptionStatus = true
+        defer { isRefreshingSubscriptionStatus = false }
+
+        var foundActiveSubscription = false
+
+        for await entitlement in Transaction.currentEntitlements {
+            guard case let .verified(transaction) = entitlement else {
+                continue
+            }
+
+            guard Self.subscriptionProductIDs.contains(transaction.productID) else {
+                continue
+            }
+
+            if transaction.revocationDate == nil, transaction.expirationDate.map({ $0 > Date() }) ?? true {
+                foundActiveSubscription = true
+                break
+            }
+        }
+
+        updateSubscriptionState(foundActiveSubscription)
+    }
+
+    func purchase(_ product: Product) async -> SupportPurchaseResult {
+        purchaseInFlightProductID = product.id
+        analytics.track(
+            .supportPurchaseStarted(
+                productID: product.id,
+                productType: analyticsProductType(for: product)
+            )
+        )
+
+        defer {
+            purchaseInFlightProductID = nil
+        }
+
+        do {
+            let result = try await product.purchase()
+
+            switch result {
+            case let .success(.verified(transaction)):
+                await transaction.finish()
+
+                if product.type == .autoRenewable {
+                    updateSubscriptionState(true)
+                }
+
+                analytics.track(
+                    .supportPurchaseSucceeded(
+                        productID: product.id,
+                        productType: analyticsProductType(for: product)
+                    )
+                )
+
+                return .success
+            case let .success(.unverified(_, verificationError)):
+                analytics.track(
+                    .supportPurchaseFailed(
+                        productID: product.id,
+                        productType: analyticsProductType(for: product),
+                        errorType: analyticsErrorType(for: verificationError)
+                    )
+                )
+                return .failed
+            case .pending:
+                return .pending
+            case .userCancelled:
+                analytics.track(
+                    .supportPurchaseCancelled(
+                        productID: product.id,
+                        productType: analyticsProductType(for: product)
+                    )
+                )
+                return .cancelled
+            @unknown default:
+                analytics.track(
+                    .supportPurchaseFailed(
+                        productID: product.id,
+                        productType: analyticsProductType(for: product),
+                        errorType: "unknown"
+                    )
+                )
+                return .failed
+            }
+        } catch {
+            analytics.track(
+                .supportPurchaseFailed(
+                    productID: product.id,
+                    productType: analyticsProductType(for: product),
+                    errorType: analyticsErrorType(for: error)
+                )
+            )
+            return .failed
+        }
+    }
+
+    private func updateSubscriptionState(_ isActive: Bool) {
+        hasActiveSubscription = isActive
+        defaults.set(isActive, forKey: SettingsKeys.hasActiveSupportSubscription)
+    }
+
+    func observeTransactionUpdates() async {
+        for await update in Transaction.updates {
+            guard case let .verified(transaction) = update else {
+                continue
+            }
+
+            await transaction.finish()
+
+            if Self.subscriptionProductIDs.contains(transaction.productID) {
+                let isActive = transaction.revocationDate == nil && (transaction.expirationDate.map { $0 > Date() } ?? true)
+                updateSubscriptionState(isActive)
+            }
+        }
+    }
+
+    private func analyticsProductType(for product: Product) -> String {
+        switch product.type {
+        case .consumable:
+            return "tip"
+        case .autoRenewable:
+            return "subscription"
+        default:
+            return "unknown"
+        }
+    }
+
+    private func analyticsErrorType(for error: Error) -> String {
+        let nsError = error as NSError
+        return "\(nsError.domain)_\(nsError.code)"
+    }
+}
+
+enum SupportPurchaseResult {
+    case success
+    case pending
+    case cancelled
+    case failed
+}
+
+extension SupportStore {
+    static let tipSmallProductID = "tip_small"
+    static let tipMediumProductID = "tip_medium"
+    static let tipLargeProductID = "tip_large"
+    static let supportMonthlyProductID = "support_monthly"
+
+    static let tipProductIDs: Set<String> = [
+        tipSmallProductID,
+        tipMediumProductID,
+        tipLargeProductID,
+    ]
+
+    static let subscriptionProductIDs: Set<String> = [
+        supportMonthlyProductID,
+    ]
+
+    static let allProductIDs: Set<String> = tipProductIDs.union(subscriptionProductIDs)
+}

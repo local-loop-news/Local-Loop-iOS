@@ -6,6 +6,7 @@ enum SettingsKeys {
     static let openLinksBehavior = "settings.openLinksBehavior"
     static let refreshIntervalMinutes = "settings.refreshIntervalMinutes"
     static let showImages = "settings.showImages"
+    static let hasActiveSupportSubscription = "settings.hasActiveSupportSubscription"
 }
 
 enum TextSizeOption: String, CaseIterable, Identifiable {
