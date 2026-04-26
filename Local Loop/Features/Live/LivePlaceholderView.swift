@@ -7,10 +7,10 @@ struct LivePlaceholderView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "antenna.radiowaves.left.and.right")
                         .font(.system(size: 30, weight: .regular))
-                        .foregroundStyle(LLColor.subheadlineText)
+                        .foregroundStyle(LLColor.textTertiary)
 
                     Text("Live severe weather streams will appear here.")
-                        .localLoopTextStyle(.body, color: LLColor.bodyText)
+                        .localLoopTextStyle(.body, color: LLColor.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
@@ -18,7 +18,7 @@ struct LivePlaceholderView: View {
             }
             .padding(.horizontal, 16)
         }
-        .background(LLColor.background.ignoresSafeArea())
+        .background(LLColor.surfaceBase.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
             ScreenHeader(title: "Live") {
                 EmptyView()

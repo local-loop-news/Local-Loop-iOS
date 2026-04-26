@@ -37,10 +37,10 @@ struct CallToActionCard: View {
     var body: some View {
         VStack(spacing: 16) {
             Text(title)
-                .localLoopTextStyle(.articleHeadline, color: .headlineText)
+                .localLoopTextStyle(.articleHeadline, color: LLColor.textPrimary)
 
             Text(message)
-                .localLoopTextStyle(.body, color: .bodyText)
+                .localLoopTextStyle(.body, color: LLColor.textSecondary)
                 .multilineTextAlignment(.center)
 
             Button(action: action) {
@@ -51,7 +51,7 @@ struct CallToActionCard: View {
                     .contentShape(Rectangle())
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(LLColor.primaryAccent)
+                            .fill(LLColor.accentPrimary)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -65,10 +65,10 @@ struct CallToActionCard: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(LLColor.cardBackground)
+                .fill(LLColor.surfaceElevated)
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(LLColor.divider, lineWidth: 1)
+                        .stroke(LLColor.borderSubtle, lineWidth: 1)
                 )
         )
     }
@@ -80,5 +80,5 @@ struct CallToActionCard: View {
         CallToActionCard(buttonTitle: "Support Local Loop")
     }
     .padding(20)
-    .background(LLColor.background)
+    .background(LLColor.surfaceBase)
 }

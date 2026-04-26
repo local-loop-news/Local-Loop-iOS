@@ -83,7 +83,7 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 16)
         }
-        .background(LLColor.background.ignoresSafeArea())
+        .background(LLColor.surfaceBase.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
             ScreenHeader(title: "Settings") {
                 EmptyView()
@@ -181,7 +181,7 @@ struct SettingsView: View {
 
     private var rowDivider: some View {
         Rectangle()
-            .fill(LLColor.divider)
+            .fill(LLColor.borderSubtle)
             .frame(height: 1)
     }
 }

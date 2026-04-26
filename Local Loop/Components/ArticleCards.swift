@@ -27,13 +27,13 @@ struct ArticleCard: View {
                 ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
                 
                 Text(headline)
-                    .localLoopTextStyle(.articleHeadline, color: LLColor.headlineText)
+                    .localLoopTextStyle(.articleHeadline, color: LLColor.textPrimary)
                     .lineSpacing(4)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(summary)
-                    .localLoopTextStyle(.articleSummary, color: LLColor.subheadlineText)
+                    .localLoopTextStyle(.articleSummary, color: LLColor.textTertiary)
                     .lineSpacing(6)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -92,7 +92,7 @@ struct FeaturedArticleCard: View {
                     )
                 } else {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(LLColor.systemFill)
+                        .fill(LLColor.fillSubtle)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -103,13 +103,13 @@ struct FeaturedArticleCard: View {
             ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
 
             Text(headline)
-                .localLoopTextStyle(.featuredHeadline, color: LLColor.headlineText)
+                .localLoopTextStyle(.featuredHeadline, color: LLColor.textPrimary)
                 .lineSpacing(7)
                 .lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(summary)
-                .localLoopTextStyle(.articleSummary, color: LLColor.subheadlineText)
+                .localLoopTextStyle(.articleSummary, color: LLColor.textTertiary)
                 .lineSpacing(6)
                 .lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -141,13 +141,13 @@ struct LLArticleCardNoImage: View {
             ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
 
             Text(headline)
-                .localLoopTextStyle(.articleHeadline, color: LLColor.headlineText)
+                .localLoopTextStyle(.articleHeadline, color: LLColor.textPrimary)
                 .lineSpacing(4)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(summary)
-                .localLoopTextStyle(.articleSummary, color: LLColor.subheadlineText)
+                .localLoopTextStyle(.articleSummary, color: LLColor.textTertiary)
                 .lineSpacing(6)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -168,13 +168,13 @@ private struct ArticleMetaRow: View {
                 .frame(width: 16, height: 16)
 
             Text(sourceName.uppercased())
-                .localLoopTextStyle(.metaLabel, color: LLColor.tertiaryLabel)
+                .localLoopTextStyle(.metaLabel, color: LLColor.textQuaternary)
 
             Text("•")
-                .localLoopTextStyle(.metaValue, color: LLColor.tertiaryLabel)
+                .localLoopTextStyle(.metaValue, color: LLColor.textQuaternary)
 
             Text(timeAgo)
-                .localLoopTextStyle(.metaValue, color: LLColor.tertiaryLabel)
+                .localLoopTextStyle(.metaValue, color: LLColor.textQuaternary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

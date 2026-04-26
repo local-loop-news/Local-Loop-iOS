@@ -33,11 +33,11 @@ struct ScreenHeader: View {
         VStack(spacing: bottom == nil ? 0 : 12) {
             HStack {
                 Text(title)
-                    .localLoopTextStyle(.title, color: LLColor.headlineText)
+                    .localLoopTextStyle(.title, color: LLColor.textPrimary)
 
                 if let secondaryTitle {
                     Text(secondaryTitle)
-                        .localLoopTextStyle(.title, color: LLColor.subheadlineText)
+                        .localLoopTextStyle(.title, color: LLColor.textTertiary)
                 }
 
                 Spacer(minLength: 12)
@@ -52,7 +52,7 @@ struct ScreenHeader: View {
         .padding(.horizontal, 16)
         .padding(.bottom, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LLColor.background)
+        .background(LLColor.surfaceBase)
     }
 }
 
@@ -60,7 +60,7 @@ struct ScreenHeader: View {
     ScreenHeader(title: "Sources") {
         Image(systemName: "gearshape")
             .font(.system(size: 18, weight: .medium))
-            .foregroundStyle(LLColor.subheadlineText)
+            .foregroundStyle(LLColor.textTertiary)
     }
 }
 
@@ -68,7 +68,7 @@ struct ScreenHeader: View {
     ScreenHeader(title: "Local Loop", secondaryTitle: "| Omaha") {
         Image(systemName: "gearshape")
             .font(.system(size: 18, weight: .medium))
-            .foregroundStyle(LLColor.subheadlineText)
+            .foregroundStyle(LLColor.textTertiary)
     }
 }
 
@@ -76,7 +76,7 @@ struct ScreenHeader: View {
     ScreenHeader(title: "Local Loop", secondaryTitle: "| Omaha") {
         Image(systemName: "gearshape")
             .font(.system(size: 18, weight: .medium))
-            .foregroundStyle(LLColor.subheadlineText)
+            .foregroundStyle(LLColor.textTertiary)
     } bottom: {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
