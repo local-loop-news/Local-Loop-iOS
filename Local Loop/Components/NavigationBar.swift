@@ -13,32 +13,32 @@ struct NavigationBar: View {
                         .font(.system(size: 20, weight: .regular))
 
                     Text("Local Loop")
-                        .localLoopTextStyle(.navLabel, color: LLColor.primaryAccent)
+                        .localLoopTextStyle(.navLabel, color: LLColor.accentPrimary)
                 }
-                .foregroundStyle(LLColor.primaryAccent)
+                .foregroundStyle(LLColor.accentPrimary)
             }
             .buttonStyle(.plain)
 
             Spacer(minLength: 8)
 
             Text(source)
-                .localLoopTextStyle(.caption, color: LLColor.subheadlineText)
+                .localLoopTextStyle(.caption, color: LLColor.textTertiary)
 
             Spacer(minLength: 8)
 
             Button(action: onShare) {
                 Image(systemName: "square.and.arrow.up")
                     .font(.system(size: 20, weight: .regular))
-                    .foregroundStyle(LLColor.primaryAccent)
+                    .foregroundStyle(LLColor.accentPrimary)
             }
             .buttonStyle(.plain)
         }
         .frame(height: 44)
         .padding(.horizontal, 16)
-        .background(LLColor.secondarySystemBackground)
+        .background(LLColor.surfaceSecondary)
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(LLColor.divider)
+                .fill(LLColor.borderSubtle)
                 .frame(height: 1)
         }
     }

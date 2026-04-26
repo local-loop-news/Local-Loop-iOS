@@ -11,7 +11,7 @@ struct FeedView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if viewModel.isLoading && !viewModel.hasContent {
                     ProgressView("Loading feed…")
-                        .localLoopTextStyle(.body, color: LLColor.bodyText)
+                        .localLoopTextStyle(.body, color: LLColor.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.top, 64)
                 } else if let errorMessage = viewModel.errorMessage, !viewModel.hasContent {
@@ -21,7 +21,7 @@ struct FeedView: View {
                 }
             }
         }
-        .background(LLColor.background.ignoresSafeArea())
+        .background(LLColor.surfaceBase.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
             header
         }
@@ -63,7 +63,7 @@ struct FeedView: View {
         VStack(alignment: .leading, spacing: 0) {
             if !viewModel.sourceFailures.isEmpty {
                 Text("Some sources are currently unavailable.")
-                    .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
+                    .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                     .padding(.top, 12)
             }
 
@@ -88,7 +88,7 @@ struct FeedView: View {
             if !viewModel.remainingArticles.isEmpty {
                 ForEach(viewModel.remainingArticles) { article in
                     Rectangle()
-                        .fill(LLColor.divider)
+                        .fill(LLColor.borderSubtle)
                         .frame(height: 1)
 
                     if shouldRenderImage(for: article) == false {
@@ -121,7 +121,7 @@ struct FeedView: View {
                 }
             } else if !viewModel.hasContent {
                 Text("No stories available right now.")
-                    .localLoopTextStyle(.body, color: LLColor.subheadlineText)
+                    .localLoopTextStyle(.body, color: LLColor.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 64)
             }
@@ -140,18 +140,18 @@ struct FeedView: View {
             Text(category.title)
                 .localLoopTextStyle(
                     .caption2,
-                    color: isSelected ? .white : LLColor.subheadlineText
+                    color: isSelected ? .white : LLColor.textTertiary
                 )
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(isSelected ? LLColor.primaryAccent : Color.clear)
+                        .fill(isSelected ? LLColor.accentPrimary : Color.clear)
                 )
                 .overlay {
                     if !isSelected {
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(LLColor.opaqueDivider, lineWidth: 1)
+                            .stroke(LLColor.borderStrong, lineWidth: 1)
                     }
                 }
         }
@@ -172,13 +172,13 @@ struct FeedView: View {
         VStack(spacing: 12) {
             Image(systemName: "wifi.exclamationmark")
                 .font(.system(size: 24))
-                .foregroundStyle(LLColor.subheadlineText)
+                .foregroundStyle(LLColor.textTertiary)
 
             Text("Couldn’t load feed")
-                .localLoopTextStyle(.headline, color: LLColor.headlineText)
+                .localLoopTextStyle(.headline, color: LLColor.textPrimary)
 
             Text(message)
-                .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
+                .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                 .multilineTextAlignment(.center)
 
             Button("Try Again") {

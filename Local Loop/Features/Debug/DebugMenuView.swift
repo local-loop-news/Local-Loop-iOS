@@ -22,12 +22,12 @@ struct DebugMenuView: View {
                     .padding(.horizontal, 20)
 
                     Rectangle()
-                        .fill(LLColor.divider)
+                        .fill(LLColor.borderSubtle)
                         .frame(height: 1)
                         .padding(.horizontal, 20)
                 }
             }
-            .background(LLColor.background.ignoresSafeArea())
+            .background(LLColor.surfaceBase.ignoresSafeArea())
             .navigationTitle("Debug Menu")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

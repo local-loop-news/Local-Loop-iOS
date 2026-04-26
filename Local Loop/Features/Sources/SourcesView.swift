@@ -8,7 +8,7 @@ struct SourcesView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if viewModel.isLoading && viewModel.sections.isEmpty {
                     ProgressView("Loading sources…")
-                        .localLoopTextStyle(.body, color: LLColor.bodyText)
+                        .localLoopTextStyle(.body, color: LLColor.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.top, 64)
                 } else if let errorMessage = viewModel.errorMessage, viewModel.sections.isEmpty {
@@ -18,7 +18,7 @@ struct SourcesView: View {
                 }
             }
         }
-        .background(LLColor.background.ignoresSafeArea())
+        .background(LLColor.surfaceBase.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
             header
         }
@@ -40,7 +40,7 @@ struct SourcesView: View {
             } label: {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(LLColor.subheadlineText)
+                    .foregroundStyle(LLColor.textTertiary)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Refresh sources")
@@ -61,7 +61,7 @@ struct SourcesView: View {
                     )
 
                     Rectangle()
-                        .fill(LLColor.divider)
+                        .fill(LLColor.borderSubtle)
                         .frame(height: 1)
                 }
             }
@@ -74,13 +74,13 @@ struct SourcesView: View {
         VStack(spacing: 12) {
             Image(systemName: "wifi.exclamationmark")
                 .font(.system(size: 24))
-                .foregroundStyle(LLColor.subheadlineText)
+                .foregroundStyle(LLColor.textTertiary)
 
             Text("Couldn’t load sources")
-                .localLoopTextStyle(.headline, color: LLColor.headlineText)
+                .localLoopTextStyle(.headline, color: LLColor.textPrimary)
 
             Text(message)
-                .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
+                .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                 .multilineTextAlignment(.center)
 
             Button("Try Again") {

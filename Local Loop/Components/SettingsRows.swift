@@ -9,16 +9,16 @@ struct SettingsRowChevron: View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Text(label)
-                    .localLoopTextStyle(.callout, color: LLColor.headlineText)
+                    .localLoopTextStyle(.callout, color: LLColor.textPrimary)
 
                 Spacer(minLength: 8)
 
                 HStack(spacing: 4) {
                     Text(value)
-                        .localLoopTextStyle(.settingsValue, color: LLColor.subheadlineText)
+                        .localLoopTextStyle(.settingsValue, color: LLColor.textTertiary)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(LLColor.tertiaryLabel)
+                        .foregroundStyle(LLColor.textQuaternary)
                 }
             }
             .padding(.vertical, 14)
@@ -34,13 +34,13 @@ struct SettingsRowToggle: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(label)
-                .localLoopTextStyle(.callout, color: LLColor.headlineText)
+                .localLoopTextStyle(.callout, color: LLColor.textPrimary)
 
             Spacer(minLength: 8)
 
             Toggle("", isOn: $isOn)
                 .labelsHidden()
-                .tint(LLColor.systemGreen)
+                .tint(LLColor.accentSuccess)
         }
         .padding(.vertical, 14)
     }
@@ -53,12 +53,12 @@ struct SettingsRowDisplay: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(label)
-                .localLoopTextStyle(.callout, color: LLColor.headlineText)
+                .localLoopTextStyle(.callout, color: LLColor.textPrimary)
 
             Spacer(minLength: 8)
 
             Text(value)
-                .localLoopTextStyle(.settingsValue, color: LLColor.subheadlineText)
+                .localLoopTextStyle(.settingsValue, color: LLColor.textTertiary)
         }
         .padding(.vertical, 14)
     }
@@ -71,7 +71,7 @@ struct SettingsSegmentedRow<Content: View>: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(label)
-                .localLoopTextStyle(.callout, color: LLColor.headlineText)
+                .localLoopTextStyle(.callout, color: LLColor.textPrimary)
                 .lineLimit(1)
                 .layoutPriority(1)
 
@@ -92,13 +92,13 @@ struct SettingsRowLink: View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Text(label)
-                    .localLoopTextStyle(.callout, color: LLColor.headlineText)
+                    .localLoopTextStyle(.callout, color: LLColor.textPrimary)
 
                 Spacer(minLength: 8)
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(LLColor.tertiaryLabel)
+                    .foregroundStyle(LLColor.textQuaternary)
             }
             .padding(.vertical, 14)
         }
