@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SourcesView: View {
+    @Environment(LLAppState.self) private var appState
     @State private var viewModel = SourcesViewModel()
 
     var body: some View {
@@ -24,10 +25,10 @@ struct SourcesView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .task {
-            await viewModel.loadIfNeeded()
+            await viewModel.loadIfNeeded(marketID: appState.market.currentMarket.id)
         }
         .refreshable {
-            await viewModel.refresh()
+            await viewModel.refresh(marketID: appState.market.currentMarket.id)
         }
     }
 
@@ -35,7 +36,7 @@ struct SourcesView: View {
         ScreenHeader(title: "Sources") {
             Button {
                 Task {
-                    await viewModel.refresh()
+                    await viewModel.refresh(marketID: appState.market.currentMarket.id)
                 }
             } label: {
                 Image(systemName: "arrow.clockwise")
@@ -85,7 +86,7 @@ struct SourcesView: View {
 
             Button("Try Again") {
                 Task {
-                    await viewModel.refresh()
+                    await viewModel.refresh(marketID: appState.market.currentMarket.id)
                 }
             }
             .buttonStyle(.borderedProminent)

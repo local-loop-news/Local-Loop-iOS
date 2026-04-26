@@ -7,6 +7,8 @@ enum SettingsKeys {
     static let refreshIntervalMinutes = "settings.refreshIntervalMinutes"
     static let showImages = "settings.showImages"
     static let hasActiveSupportSubscription = "settings.hasActiveSupportSubscription"
+    static let marketID = "settings.market.id"
+    static let marketSelectionMode = "settings.market.selectionMode"
 }
 
 enum TextSizeOption: String, CaseIterable, Identifiable {

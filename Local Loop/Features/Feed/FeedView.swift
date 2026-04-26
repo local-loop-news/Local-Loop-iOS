@@ -1,10 +1,15 @@
 import SwiftUI
 
 struct FeedView: View {
+    @Environment(LLAppState.self) private var appState
     @AppStorage(SettingsKeys.showImages) private var showsImages = true
     @AppStorage(SourcePreferencesStore.changeVersionKey) private var sourcePreferenceVersion = 0
     @State private var viewModel = FeedViewModel()
     @State private var failedImageArticleIDs: Set<String> = []
+
+    private var currentMarketID: String {
+        appState.market.currentMarket.id
+    }
 
     var body: some View {
         ScrollView {
@@ -26,11 +31,13 @@ struct FeedView: View {
             header
         }
         .task {
-            await viewModel.loadIfNeeded()
+            await viewModel.loadIfNeeded(marketID: currentMarketID)
+            await appState.weatherAlerts.refresh(marketID: currentMarketID, trigger: .feedInitialLoad)
             pruneImageFailures()
         }
         .refreshable {
-            await viewModel.refresh()
+            await viewModel.refresh(marketID: currentMarketID)
+            await appState.weatherAlerts.refresh(marketID: currentMarketID, trigger: .pullToRefresh)
             pruneImageFailures()
         }
         .navigationDestination(for: FeedArticle.self) { article in
@@ -38,7 +45,14 @@ struct FeedView: View {
         }
         .onChange(of: sourcePreferenceVersion) {
             Task {
-                await viewModel.refreshForSourcePreferencesChange()
+                await viewModel.refreshForSourcePreferencesChange(marketID: currentMarketID)
+                pruneImageFailures()
+            }
+        }
+        .onChange(of: currentMarketID) {
+            Task {
+                await viewModel.refresh(marketID: currentMarketID)
+                await appState.weatherAlerts.refresh(marketID: currentMarketID, trigger: .feedInitialLoad)
                 pruneImageFailures()
             }
         }
@@ -46,7 +60,25 @@ struct FeedView: View {
 
     private var header: some View {
         ScreenHeader(title: "Local Loop", secondaryTitle: "| Omaha") {
-            EmptyView()
+            if appState.weatherAlerts.hasActiveSevereAlert {
+                Button {
+                    appState.navigation.selectedTab = .live
+                    viewModel.trackWeatherAlertButtonTap(marketID: currentMarketID)
+                } label: {
+                    Label("Live", systemImage: "exclamationmark.triangle.fill")
+                        .localLoopTextStyle(.caption, color: LLColor.surfaceBase)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(
+                            Capsule(style: .continuous)
+                                .fill(LLColor.accentPrimary)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open Live severe weather coverage")
+            } else {
+                EmptyView()
+            }
         } bottom: {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -134,7 +166,7 @@ struct FeedView: View {
 
         return Button {
             Task {
-                await viewModel.selectCategory(category)
+                await viewModel.selectCategory(category, marketID: currentMarketID)
             }
         } label: {
             Text(category.title)
@@ -183,7 +215,8 @@ struct FeedView: View {
 
             Button("Try Again") {
                 Task {
-                    await viewModel.refresh()
+                    await viewModel.refresh(marketID: currentMarketID)
+                    await appState.weatherAlerts.refresh(marketID: currentMarketID, trigger: .pullToRefresh)
                 }
             }
             .buttonStyle(.borderedProminent)

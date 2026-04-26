@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(LLAppState.self) private var appState
     @State private var isShowingSplash = true
 
     var body: some View {
@@ -39,8 +40,9 @@ struct ContentView: View {
 
     private func performInitialLoad() async {
         let backendService = LLBackendServiceFactory.makeDefault()
+        await appState.market.refreshFromLocationIfNeeded()
 
-        _ = try? await backendService.fetchSources(market: "omaha")
+        _ = try? await backendService.fetchSources(market: appState.market.currentMarket.id)
     }
 
     private func ensureMinimumSplashTime() async {
