@@ -1,13 +1,14 @@
 import SwiftUI
 
 struct AppRootView: View {
+    @Environment(LLAppState.self) private var appState
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(SettingsKeys.textSize) private var textSizeRawValue = TextSizeOption.medium.rawValue
     @AppStorage(SettingsKeys.appearance) private var appearanceRawValue = AppearanceOption.system.rawValue
 #if DEBUG
     @AppStorage(SettingsKeys.debugEnvironment) private var debugEnvironmentRawValue = DebugEnvironmentOption.local.rawValue
     @State private var isShowingDebugMenu = false
 #endif
-    @State private var selectedTab: AppTab = .feed
     private let analytics: any AnalyticsClient
 
     init(analytics: (any AnalyticsClient)? = nil) {
@@ -15,7 +16,7 @@ struct AppRootView: View {
     }
 
     var body: some View {
-        TabView(selection: $selectedTab) {
+        TabView(selection: selectedTabBinding) {
             Tab(AppTab.feed.title, systemImage: AppTab.feed.icon, value: AppTab.feed) {
                 NavigationStack {
                     FeedView()
@@ -43,10 +44,21 @@ struct AppRootView: View {
         .dynamicTypeSize(selectedDynamicTypeSize)
         .preferredColorScheme(selectedColorScheme)
         .onAppear {
-            analytics.track(.tabSelected(tab: selectedTab.analyticsName))
+            analytics.track(.tabSelected(tab: appState.navigation.selectedTab.analyticsName))
         }
-        .onChange(of: selectedTab) {
-            analytics.track(.tabSelected(tab: selectedTab.analyticsName))
+        .onChange(of: appState.navigation.selectedTab) {
+            analytics.track(.tabSelected(tab: appState.navigation.selectedTab.analyticsName))
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active {
+                Task {
+                    await appState.market.refreshFromLocationIfNeeded()
+                    await appState.weatherAlerts.refresh(
+                        marketID: appState.market.currentMarket.id,
+                        trigger: .appForegroundResume
+                    )
+                }
+            }
         }
 #if DEBUG
         .id(debugEnvironmentRawValue)
@@ -74,4 +86,15 @@ struct AppRootView: View {
 
 #Preview {
     AppRootView()
+}
+
+extension AppRootView {
+    private var selectedTabBinding: Binding<AppTab> {
+        Binding(
+            get: { appState.navigation.selectedTab },
+            set: { newValue in
+                appState.navigation.selectedTab = newValue
+            }
+        )
+    }
 }

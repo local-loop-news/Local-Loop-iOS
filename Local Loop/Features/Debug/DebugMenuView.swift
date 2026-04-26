@@ -2,8 +2,10 @@ import SwiftUI
 
 #if DEBUG
 struct DebugMenuView: View {
+    @Environment(LLAppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SettingsKeys.debugEnvironment) private var debugEnvironmentRaw = DebugEnvironmentOption.local.rawValue
+    @AppStorage(SettingsKeys.debugForceWeatherAlert) private var debugForceWeatherAlert = false
 
     var body: some View {
         NavigationStack {
@@ -25,6 +27,17 @@ struct DebugMenuView: View {
                         .fill(LLColor.borderSubtle)
                         .frame(height: 1)
                         .padding(.horizontal, 20)
+
+                    SectionHeader(title: "Weather Alerts")
+                        .padding(.horizontal, 20)
+
+                    SettingsRowToggle(label: "Force Severe Alert", isOn: $debugForceWeatherAlert)
+                        .padding(.horizontal, 20)
+
+                    Rectangle()
+                        .fill(LLColor.borderSubtle)
+                        .frame(height: 1)
+                        .padding(.horizontal, 20)
                 }
             }
             .background(LLColor.surfaceBase.ignoresSafeArea())
@@ -35,6 +48,14 @@ struct DebugMenuView: View {
                     Button("Done") {
                         dismiss()
                     }
+                }
+            }
+            .onChange(of: debugForceWeatherAlert) {
+                Task {
+                    await appState.weatherAlerts.refresh(
+                        marketID: appState.market.currentMarket.id,
+                        trigger: .appForegroundResume
+                    )
                 }
             }
         }

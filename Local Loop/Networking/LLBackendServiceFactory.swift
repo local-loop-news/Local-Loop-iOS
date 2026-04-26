@@ -1,6 +1,8 @@
 import Foundation
 
 enum LLBackendServiceFactory {
+    static let shared = makeDefault()
+
     static func makeDefault() -> any LLBackendService {
 #if DEBUG
         let rawValue = UserDefaults.standard.string(forKey: SettingsKeys.debugEnvironment)

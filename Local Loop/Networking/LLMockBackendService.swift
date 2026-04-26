@@ -28,6 +28,23 @@ struct LLMockBackendService: LLBackendService {
         )
     }
 
+    func fetchActiveWeatherAlert(market: String) async throws -> LLWeatherAlertResponse {
+        LLWeatherAlertResponse(
+            market: market,
+            hasActiveSevereAlert: true,
+            alert: LLWeatherAlertDTO(
+                id: "mock-weather-alert-001",
+                event: "Severe Thunderstorm Warning",
+                headline: "Severe Thunderstorm Warning in effect",
+                severity: "severe",
+                startsAt: Date().addingTimeInterval(-900),
+                expiresAt: Date().addingTimeInterval(3_600),
+                detailsURL: URL(string: "https://example.com/weather-alert")
+            ),
+            updatedAt: Date()
+        )
+    }
+
     private static let sources: [LLSourceDTO] = [
         LLSourceDTO(
             id: "ketv",
