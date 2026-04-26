@@ -4,7 +4,6 @@ enum AppTab: Hashable {
     case feed
     case sources
     case saved
-    case live
     case settings
 
     var title: String {
@@ -15,8 +14,6 @@ enum AppTab: Hashable {
             return "Sources"
         case .saved:
             return "Saved"
-        case .live:
-            return "Live"
         case .settings:
             return "Settings"
         }
@@ -30,8 +27,6 @@ enum AppTab: Hashable {
             return "building.columns"
         case .saved:
             return "bookmark"
-        case .live:
-            return "antenna.radiowaves.left.and.right"
         case .settings:
             return "gearshape"
         }
@@ -45,8 +40,6 @@ enum AppTab: Hashable {
             return "sources"
         case .saved:
             return "saved"
-        case .live:
-            return "live"
         case .settings:
             return "settings"
         }

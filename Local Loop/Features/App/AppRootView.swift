@@ -29,12 +29,6 @@ struct AppRootView: View {
                 }
             }
 
-            Tab(AppTab.live.title, systemImage: AppTab.live.icon, value: AppTab.live) {
-                NavigationStack {
-                    LivePlaceholderView()
-                }
-            }
-
             Tab(AppTab.settings.title, systemImage: AppTab.settings.icon, value: AppTab.settings) {
                 NavigationStack {
                     SettingsView()
@@ -86,6 +80,7 @@ struct AppRootView: View {
 
 #Preview {
     AppRootView()
+        .withPreviewAppState()
 }
 
 extension AppRootView {

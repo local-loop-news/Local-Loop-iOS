@@ -101,4 +101,5 @@ struct SourcesView: View {
     NavigationStack {
         SourcesView()
     }
+    .withPreviewAppState()
 }

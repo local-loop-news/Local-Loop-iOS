@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LivePlaceholderView: View {
     @Environment(LLAppState.self) private var appState
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
@@ -42,7 +43,15 @@ struct LivePlaceholderView: View {
         .background(LLColor.surfaceBase.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
             ScreenHeader(title: "Live") {
-                EmptyView()
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(LLColor.textTertiary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close live coverage")
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -53,4 +62,5 @@ struct LivePlaceholderView: View {
     NavigationStack {
         LivePlaceholderView()
     }
+    .withPreviewAppState()
 }

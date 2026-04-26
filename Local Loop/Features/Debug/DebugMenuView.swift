@@ -73,5 +73,6 @@ struct DebugMenuView: View {
 
 #Preview {
     DebugMenuView()
+        .withPreviewAppState()
 }
 #endif

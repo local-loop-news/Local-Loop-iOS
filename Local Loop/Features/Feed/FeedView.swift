@@ -6,6 +6,7 @@ struct FeedView: View {
     @AppStorage(SourcePreferencesStore.changeVersionKey) private var sourcePreferenceVersion = 0
     @State private var viewModel = FeedViewModel()
     @State private var failedImageArticleIDs: Set<String> = []
+    @State private var isShowingLiveCoverage = false
 
     private var currentMarketID: String {
         appState.market.currentMarket.id
@@ -43,6 +44,9 @@ struct FeedView: View {
         .navigationDestination(for: FeedArticle.self) { article in
             ArticleView(article: article)
         }
+        .navigationDestination(isPresented: $isShowingLiveCoverage) {
+            LivePlaceholderView()
+        }
         .onChange(of: sourcePreferenceVersion) {
             Task {
                 await viewModel.refreshForSourcePreferencesChange(marketID: currentMarketID)
@@ -62,10 +66,10 @@ struct FeedView: View {
         ScreenHeader(title: "Local Loop", secondaryTitle: "| Omaha") {
             if appState.weatherAlerts.hasActiveSevereAlert {
                 Button {
-                    appState.navigation.selectedTab = .live
+                    isShowingLiveCoverage = true
                     viewModel.trackWeatherAlertButtonTap(marketID: currentMarketID)
                 } label: {
-                    Label("Live", systemImage: "exclamationmark.triangle.fill")
+                    Label("Live Weather", systemImage: "exclamationmark.triangle.fill")
                         .localLoopTextStyle(.caption, color: LLColor.surfaceBase)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
@@ -231,4 +235,5 @@ struct FeedView: View {
     NavigationStack {
         FeedView()
     }
+    .withPreviewAppState()
 }
