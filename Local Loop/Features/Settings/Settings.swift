@@ -150,5 +150,6 @@ enum DebugEnvironmentOption: String, CaseIterable, Identifiable {
 
 extension SettingsKeys {
     static let debugEnvironment = "settings.debugEnvironment"
+    static let debugForceWeatherAlert = "settings.debugForceWeatherAlert"
 }
 #endif

@@ -71,7 +71,7 @@ struct FeedView: View {
                         .padding(.vertical, 6)
                         .background(
                             Capsule(style: .continuous)
-                                .fill(LLColor.accentPrimary)
+                                .fill(LLColor.accentError)
                         )
                 }
                 .buttonStyle(.plain)

@@ -14,4 +14,10 @@ enum LLColor {
     static let textPlaceholder = Color("textPlaceholder")
     static let accentPrimary = Color("accentPrimary")
     static let accentSuccess = Color("accentSuccess")
+    static let accentWarning = Color("accentWarning")
+    static let accentError = Color("accentError")
+    static let surfaceWarning = Color("surfaceWarning")
+    static let borderWarning = Color("borderWarning")
+    static let surfaceError = Color("surfaceError")
+    static let borderError = Color("borderError")
 }

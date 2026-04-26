@@ -21,6 +21,13 @@ final class LLWeatherAlertStore {
     }
 
     func refresh(marketID: String, trigger: LLWeatherAlertRefreshTrigger) async {
+#if DEBUG
+        if isDebugForceWeatherAlertEnabled() {
+            applyDebugForcedAlert(marketID: marketID)
+            return
+        }
+#endif
+
         if isLoading {
             return
         }
@@ -46,6 +53,35 @@ final class LLWeatherAlertStore {
             // Keep current state on failure to avoid alert flicker.
         }
     }
+
+#if DEBUG
+    private func isDebugForceWeatherAlertEnabled() -> Bool {
+        UserDefaults.standard.bool(forKey: SettingsKeys.debugForceWeatherAlert)
+    }
+
+    private func applyDebugForcedAlert(marketID: String) {
+        let wasActive = hasActiveSevereAlert
+        let previousAlertID = activeAlert?.id
+        hasActiveSevereAlert = true
+
+        if activeAlert == nil {
+            activeAlert = LLWeatherAlertDTO(
+                id: "debug-weather-alert",
+                event: "Debug Severe Weather Alert",
+                headline: "Debug mode is forcing the weather alert button to appear.",
+                severity: "severe",
+                startsAt: Date().addingTimeInterval(-300),
+                expiresAt: Date().addingTimeInterval(3_600),
+                detailsURL: nil
+            )
+        }
+
+        lastUpdatedAt = Date()
+        if !wasActive || previousAlertID != activeAlert?.id {
+            analytics.track(.weatherAlertButtonShown(marketID: marketID, trigger: "debug_forced"))
+        }
+    }
+#endif
 }
 
 enum LLWeatherAlertRefreshTrigger: String {
