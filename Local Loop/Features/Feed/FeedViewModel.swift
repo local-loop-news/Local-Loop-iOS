@@ -44,31 +44,31 @@ final class FeedViewModel {
         !articles.isEmpty
     }
 
-    func loadIfNeeded() async {
+    func loadIfNeeded(marketID: String) async {
         if articles.isEmpty {
-            await loadFeed(force: true, trigger: .initialLoad)
+            await loadFeed(force: true, trigger: .initialLoad, marketID: marketID)
         }
     }
 
-    func refresh() async {
-        await loadFeed(force: true, trigger: .manualRefresh)
+    func refresh(marketID: String) async {
+        await loadFeed(force: true, trigger: .manualRefresh, marketID: marketID)
     }
 
-    func refreshForSourcePreferencesChange() async {
-        await loadFeed(force: true, trigger: .sourcePreferencesChanged)
+    func refreshForSourcePreferencesChange(marketID: String) async {
+        await loadFeed(force: true, trigger: .sourcePreferencesChanged, marketID: marketID)
     }
 
-    func selectCategory(_ category: FeedCategory) async {
+    func selectCategory(_ category: FeedCategory, marketID: String) async {
         if selectedCategory == category {
             return
         }
 
         selectedCategory = category
         analytics.track(.feedCategorySelected(category: category.apiValue))
-        await loadFeed(force: true, trigger: .categoryChanged)
+        await loadFeed(force: true, trigger: .categoryChanged, marketID: marketID)
     }
 
-    private func loadFeed(force: Bool, trigger: FeedLoadTrigger) async {
+    private func loadFeed(force: Bool, trigger: FeedLoadTrigger, marketID: String) async {
         if isLoading {
             return
         }
@@ -84,7 +84,7 @@ final class FeedViewModel {
 
         do {
             let response = try await backendService.fetchFeed(
-                market: "omaha",
+                market: marketID,
                 category: selectedCategory.apiValue,
                 source: nil
             )
@@ -137,6 +137,10 @@ final class FeedViewModel {
         }
 
         return "unknown"
+    }
+
+    func trackWeatherAlertButtonTap(marketID: String) {
+        analytics.track(.weatherAlertButtonTapped(marketID: marketID))
     }
 }
 

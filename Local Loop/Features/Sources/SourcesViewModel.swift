@@ -29,14 +29,14 @@ final class SourcesViewModel {
         self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
     }
 
-    func loadIfNeeded() async {
+    func loadIfNeeded(marketID: String) async {
         if sections.isEmpty {
-            await loadSources(force: true)
+            await loadSources(force: true, marketID: marketID)
         }
     }
 
-    func refresh() async {
-        await loadSources(force: true)
+    func refresh(marketID: String) async {
+        await loadSources(force: true, marketID: marketID)
     }
 
     func bindingForToggle(sourceID: String) -> Binding<Bool> {
@@ -50,7 +50,7 @@ final class SourcesViewModel {
         )
     }
 
-    private func loadSources(force: Bool) async {
+    private func loadSources(force: Bool, marketID: String) async {
         if isLoading {
             return
         }
@@ -63,7 +63,7 @@ final class SourcesViewModel {
         defer { isLoading = false }
 
         do {
-            let response = try await backendService.fetchSources(market: "omaha")
+            let response = try await backendService.fetchSources(market: marketID)
             sections = SourceSectionBuilder.buildSections(from: response.sources)
             errorMessage = nil
         } catch {

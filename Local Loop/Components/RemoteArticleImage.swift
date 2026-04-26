@@ -37,7 +37,7 @@ struct RemoteArticleImage: View {
                     .overlay {
                         Image(systemName: "photo")
                             .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(LLColor.placeholderText)
+                            .foregroundStyle(LLColor.textPlaceholder)
                     }
                     .onAppear {
                         reportState(.failure)
@@ -55,7 +55,7 @@ struct RemoteArticleImage: View {
 
     private var placeholder: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(LLColor.systemFill)
+            .fill(LLColor.fillSubtle)
     }
 
     private func reportState(_ state: LoadState) {

@@ -17,7 +17,7 @@ struct SupportSheetView: View {
                         supportStore.subscriptionProducts.isEmpty
                     {
                         ProgressView("Loading support options…")
-                            .localLoopTextStyle(.body, color: LLColor.bodyText)
+                            .localLoopTextStyle(.body, color: LLColor.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .center)
                             .padding(.top, 64)
                     } else {
@@ -27,7 +27,7 @@ struct SupportSheetView: View {
                 }
                 .padding(.horizontal, 16)
             }
-            .background(LLColor.background.ignoresSafeArea())
+            .background(LLColor.surfaceBase.ignoresSafeArea())
             .safeAreaInset(edge: .top, spacing: 0) {
                 ScreenHeader(title: "Support Local Loop") {
                     Button(action: {
@@ -35,7 +35,7 @@ struct SupportSheetView: View {
                     }, label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 18, weight: .medium))
-                            .foregroundStyle(LLColor.subheadlineText)
+                            .foregroundStyle(LLColor.textTertiary)
                     })
                     .buttonStyle(.plain)
                     .accessibilityLabel("Close support options")
@@ -44,13 +44,13 @@ struct SupportSheetView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if let purchaseStatusMessage {
                     Text(purchaseStatusMessage)
-                        .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
+                        .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
-                        .background(LLColor.background)
+                        .background(LLColor.surfaceBase)
                         .overlay(
                             Rectangle()
-                                .fill(LLColor.divider)
+                                .fill(LLColor.borderSubtle)
                                 .frame(height: 1),
                             alignment: .top
                         )
@@ -73,12 +73,12 @@ struct SupportSheetView: View {
             SectionHeader(title: "One-Time Donations")
 
             Text("Choose a one-time tip to support local journalism in Omaha.")
-                .localLoopTextStyle(.body, color: LLColor.bodyText)
+                .localLoopTextStyle(.body, color: LLColor.textSecondary)
                 .padding(.bottom, 8)
 
             if supportStore.tipProducts.isEmpty {
                 Text("Tip options are unavailable right now.")
-                    .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
+                    .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                     .padding(.vertical, 14)
             } else {
                 Picker("Tip Amount", selection: selectedTipBinding) {
@@ -109,7 +109,7 @@ struct SupportSheetView: View {
                 .frame(minHeight: 50)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(LLColor.primaryAccent)
+                        .fill(LLColor.accentPrimary)
                 )
                 .buttonStyle(.plain)
                 .disabled(selectedTipProduct == nil || supportStore.purchaseInFlightProductID != nil)
@@ -117,7 +117,7 @@ struct SupportSheetView: View {
             }
 
             Rectangle()
-                .fill(LLColor.divider)
+                .fill(LLColor.borderSubtle)
                 .frame(height: 1)
         }
     }
@@ -127,19 +127,19 @@ struct SupportSheetView: View {
             SectionHeader(title: "Monthly Support")
 
             Text("Become a monthly supporter and keep Local Loop ad-free.")
-                .localLoopTextStyle(.body, color: LLColor.bodyText)
+                .localLoopTextStyle(.body, color: LLColor.textSecondary)
                 .padding(.bottom, 8)
 
             if supportStore.subscriptionProducts.isEmpty {
                 Text("Monthly support is unavailable right now.")
-                    .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
+                    .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                     .padding(.vertical, 4)
             } else {
                 ForEach(supportStore.subscriptionProducts, id: \.id) { product in
                     subscriptionRow(for: product)
 
                     Rectangle()
-                        .fill(LLColor.divider)
+                        .fill(LLColor.borderSubtle)
                         .frame(height: 1)
                 }
             }
@@ -151,16 +151,16 @@ struct SupportSheetView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(product.displayName)
-                    .localLoopTextStyle(.headline, color: LLColor.headlineText)
+                    .localLoopTextStyle(.headline, color: LLColor.textPrimary)
 
                 Spacer()
 
                 Text(product.displayPrice)
-                    .localLoopTextStyle(.headline, color: LLColor.primaryAccent)
+                    .localLoopTextStyle(.headline, color: LLColor.accentPrimary)
             }
 
             Text(product.description)
-                .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
+                .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button {
@@ -181,7 +181,7 @@ struct SupportSheetView: View {
             .frame(minHeight: 50)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(LLColor.primaryAccent)
+                    .fill(LLColor.accentPrimary)
             )
             .buttonStyle(.plain)
             .disabled(supportStore.purchaseInFlightProductID != nil)

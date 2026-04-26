@@ -34,15 +34,15 @@ struct ArticleView: View {
                         Text("•")
                         Text(article.relativeTimeText)
                     }
-                    .localLoopTextStyle(.metaValue, color: LLColor.tertiaryLabel)
+                    .localLoopTextStyle(.metaValue, color: LLColor.textQuaternary)
 
                     Text(article.title)
-                        .localLoopTextStyle(.featuredHeadline, color: LLColor.headlineText)
+                        .localLoopTextStyle(.featuredHeadline, color: LLColor.textPrimary)
                         .lineSpacing(6)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text(article.summary)
-                        .localLoopTextStyle(.body, color: LLColor.bodyText)
+                        .localLoopTextStyle(.body, color: LLColor.textSecondary)
                         .lineSpacing(6)
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -55,7 +55,7 @@ struct ArticleView: View {
                             .padding(.vertical, 12)
                             .background(
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(LLColor.primaryAccent)
+                                    .fill(LLColor.accentPrimary)
                             )
                     }
                     .buttonStyle(.plain)
@@ -64,7 +64,7 @@ struct ArticleView: View {
                 .padding(20)
             }
         }
-        .background(LLColor.background.ignoresSafeArea())
+        .background(LLColor.surfaceBase.ignoresSafeArea())
         .navigationTitle("Article")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

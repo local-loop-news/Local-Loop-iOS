@@ -10,6 +10,7 @@ import SwiftUI
 
 @main
 struct Local_LoopApp: App {
+    @State private var appState = LLAppState()
     
     init() {
         configureFirebase()
@@ -18,7 +19,8 @@ struct Local_LoopApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .tint(LLColor.primaryAccent)
+                .environment(appState)
+                .tint(LLColor.accentPrimary)
         }
     }
     

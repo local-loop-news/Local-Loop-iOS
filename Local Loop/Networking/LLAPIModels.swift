@@ -68,6 +68,40 @@ struct LLFeedResponse: Decodable {
     let articles: [LLArticleDTO]
 }
 
+struct LLWeatherAlertResponse: Decodable {
+    let market: String
+    let hasActiveSevereAlert: Bool
+    let alert: LLWeatherAlertDTO?
+    let updatedAt: Date?
+
+    enum CodingKeys: String, CodingKey {
+        case market
+        case hasActiveSevereAlert
+        case alert
+        case updatedAt
+    }
+}
+
+struct LLWeatherAlertDTO: Decodable, Identifiable {
+    let id: String
+    let event: String
+    let headline: String
+    let severity: String
+    let startsAt: Date?
+    let expiresAt: Date?
+    let detailsURL: URL?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case event
+        case headline
+        case severity
+        case startsAt
+        case expiresAt
+        case detailsURL = "detailsUrl"
+    }
+}
+
 struct LLArticleDTO: Decodable, Identifiable {
     let id: String
     let title: String

@@ -6,7 +6,7 @@ struct InAppBrowserView: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> SFSafariViewController {
         let controller = SFSafariViewController(url: url)
-        //controller.preferredControlTintColor = UIColor(LLColor.primaryAccent)
+        //controller.preferredControlTintColor = UIColor(LLColor.accentPrimary)
         return controller
     }
 

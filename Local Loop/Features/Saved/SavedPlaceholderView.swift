@@ -5,18 +5,18 @@ struct SavedPlaceholderView: View {
         VStack(spacing: 12) {
             Image(systemName: "bookmark")
                 .font(.system(size: 28, weight: .regular))
-                .foregroundStyle(LLColor.subheadlineText)
+                .foregroundStyle(LLColor.textTertiary)
 
             Text("Saved")
-                .localLoopTextStyle(.title, color: LLColor.headlineText)
+                .localLoopTextStyle(.title, color: LLColor.textPrimary)
 
             Text("Saved is intentionally hidden in MVP.")
-                .localLoopTextStyle(.body, color: LLColor.bodyText)
+                .localLoopTextStyle(.body, color: LLColor.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(24)
-        .background(LLColor.background)
+        .background(LLColor.surfaceBase)
         .navigationTitle("Saved")
         .navigationBarTitleDisplayMode(.inline)
     }

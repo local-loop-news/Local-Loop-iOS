@@ -14,17 +14,17 @@ struct SourceRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(sourceName)
-                    .localLoopTextStyle(.sourceName, color: LLColor.headlineText)
+                    .localLoopTextStyle(.sourceName, color: LLColor.textPrimary)
 
                 Text(sourceKind)
-                    .localLoopTextStyle(.metaLabel, color: LLColor.tertiaryLabel)
+                    .localLoopTextStyle(.metaLabel, color: LLColor.textQuaternary)
             }
 
             Spacer(minLength: 8)
 
             Toggle("", isOn: $isEnabled)
                 .labelsHidden()
-                .tint(LLColor.systemGreen)
+                .tint(LLColor.accentSuccess)
         }
         .padding(.vertical, 14)
     }

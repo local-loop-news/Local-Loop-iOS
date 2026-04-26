@@ -1,17 +1,22 @@
 import SwiftUI
 
 struct FeedView: View {
+    @Environment(LLAppState.self) private var appState
     @AppStorage(SettingsKeys.showImages) private var showsImages = true
     @AppStorage(SourcePreferencesStore.changeVersionKey) private var sourcePreferenceVersion = 0
     @State private var viewModel = FeedViewModel()
     @State private var failedImageArticleIDs: Set<String> = []
+
+    private var currentMarketID: String {
+        appState.market.currentMarket.id
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if viewModel.isLoading && !viewModel.hasContent {
                     ProgressView("Loading feed…")
-                        .localLoopTextStyle(.body, color: LLColor.bodyText)
+                        .localLoopTextStyle(.body, color: LLColor.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.top, 64)
                 } else if let errorMessage = viewModel.errorMessage, !viewModel.hasContent {
@@ -21,16 +26,18 @@ struct FeedView: View {
                 }
             }
         }
-        .background(LLColor.background.ignoresSafeArea())
+        .background(LLColor.surfaceBase.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
             header
         }
         .task {
-            await viewModel.loadIfNeeded()
+            await viewModel.loadIfNeeded(marketID: currentMarketID)
+            await appState.weatherAlerts.refresh(marketID: currentMarketID, trigger: .feedInitialLoad)
             pruneImageFailures()
         }
         .refreshable {
-            await viewModel.refresh()
+            await viewModel.refresh(marketID: currentMarketID)
+            await appState.weatherAlerts.refresh(marketID: currentMarketID, trigger: .pullToRefresh)
             pruneImageFailures()
         }
         .navigationDestination(for: FeedArticle.self) { article in
@@ -38,7 +45,14 @@ struct FeedView: View {
         }
         .onChange(of: sourcePreferenceVersion) {
             Task {
-                await viewModel.refreshForSourcePreferencesChange()
+                await viewModel.refreshForSourcePreferencesChange(marketID: currentMarketID)
+                pruneImageFailures()
+            }
+        }
+        .onChange(of: currentMarketID) {
+            Task {
+                await viewModel.refresh(marketID: currentMarketID)
+                await appState.weatherAlerts.refresh(marketID: currentMarketID, trigger: .feedInitialLoad)
                 pruneImageFailures()
             }
         }
@@ -46,7 +60,25 @@ struct FeedView: View {
 
     private var header: some View {
         ScreenHeader(title: "Local Loop", secondaryTitle: "| Omaha") {
-            EmptyView()
+            if appState.weatherAlerts.hasActiveSevereAlert {
+                Button {
+                    appState.navigation.selectedTab = .live
+                    viewModel.trackWeatherAlertButtonTap(marketID: currentMarketID)
+                } label: {
+                    Label("Live", systemImage: "exclamationmark.triangle.fill")
+                        .localLoopTextStyle(.caption, color: LLColor.surfaceBase)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(
+                            Capsule(style: .continuous)
+                                .fill(LLColor.accentError)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open Live severe weather coverage")
+            } else {
+                EmptyView()
+            }
         } bottom: {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -63,7 +95,7 @@ struct FeedView: View {
         VStack(alignment: .leading, spacing: 0) {
             if !viewModel.sourceFailures.isEmpty {
                 Text("Some sources are currently unavailable.")
-                    .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
+                    .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                     .padding(.top, 12)
             }
 
@@ -88,7 +120,7 @@ struct FeedView: View {
             if !viewModel.remainingArticles.isEmpty {
                 ForEach(viewModel.remainingArticles) { article in
                     Rectangle()
-                        .fill(LLColor.divider)
+                        .fill(LLColor.borderSubtle)
                         .frame(height: 1)
 
                     if shouldRenderImage(for: article) == false {
@@ -121,7 +153,7 @@ struct FeedView: View {
                 }
             } else if !viewModel.hasContent {
                 Text("No stories available right now.")
-                    .localLoopTextStyle(.body, color: LLColor.subheadlineText)
+                    .localLoopTextStyle(.body, color: LLColor.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 64)
             }
@@ -134,24 +166,24 @@ struct FeedView: View {
 
         return Button {
             Task {
-                await viewModel.selectCategory(category)
+                await viewModel.selectCategory(category, marketID: currentMarketID)
             }
         } label: {
             Text(category.title)
                 .localLoopTextStyle(
                     .caption2,
-                    color: isSelected ? .white : LLColor.subheadlineText
+                    color: isSelected ? .white : LLColor.textTertiary
                 )
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(isSelected ? LLColor.primaryAccent : Color.clear)
+                        .fill(isSelected ? LLColor.accentPrimary : Color.clear)
                 )
                 .overlay {
                     if !isSelected {
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(LLColor.opaqueDivider, lineWidth: 1)
+                            .stroke(LLColor.borderStrong, lineWidth: 1)
                     }
                 }
         }
@@ -172,18 +204,19 @@ struct FeedView: View {
         VStack(spacing: 12) {
             Image(systemName: "wifi.exclamationmark")
                 .font(.system(size: 24))
-                .foregroundStyle(LLColor.subheadlineText)
+                .foregroundStyle(LLColor.textTertiary)
 
             Text("Couldn’t load feed")
-                .localLoopTextStyle(.headline, color: LLColor.headlineText)
+                .localLoopTextStyle(.headline, color: LLColor.textPrimary)
 
             Text(message)
-                .localLoopTextStyle(.footnote, color: LLColor.subheadlineText)
+                .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                 .multilineTextAlignment(.center)
 
             Button("Try Again") {
                 Task {
-                    await viewModel.refresh()
+                    await viewModel.refresh(marketID: currentMarketID)
+                    await appState.weatherAlerts.refresh(marketID: currentMarketID, trigger: .pullToRefresh)
                 }
             }
             .buttonStyle(.borderedProminent)

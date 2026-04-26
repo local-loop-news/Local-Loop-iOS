@@ -250,6 +250,7 @@
 /* Begin PBXShellScriptBuildPhase section */
 		F74392EE2F99A5FC000DCAA6 /* Crashlytics DSYM Upload Script */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
@@ -270,7 +271,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\" \\\n-gsp \"${PROJECT_DIR}/Local Loop/Firebase/GoogleService-Info-${CONFIGURATION}.plist\"\n";
+			shellScript = "if [ \"${CONFIGURATION}\" != \"Release\" ]; then\n  echo \"Skipping Crashlytics upload: non-Release build\"\n  exit 0\nfi\n\nif [ \"${EFFECTIVE_PLATFORM_NAME}\" = \"-iphonesimulator\" ]; then\n  echo \"Skipping Crashlytics upload: simulator build\"\n  exit 0\nfi\n\nif [ \"${ACTION}\" != \"install\" ] && [ \"${ACTION}\" != \"archive\" ]; then\n  echo \"Skipping Crashlytics upload: action=${ACTION}\"\n  exit 0\nfi\n\nif [ ! -d \"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}\" ]; then\n  echo \"Skipping Crashlytics upload: dSYM not found\"\n  exit 0\nfi\n\nPLIST_PATH=\"${PROJECT_DIR}/Local Loop/Firebase/GoogleService-Info-${CONFIGURATION}.plist\"\n\nif [ ! -f \"${PLIST_PATH}\" ]; then\n  echo \"Missing Firebase plist: ${PLIST_PATH}\"\n  exit 1\nfi\n\nif ! /usr/libexec/PlistBuddy -c \"Print :GOOGLE_APP_ID\" \"${PLIST_PATH}\" >/dev/null 2>&1; then\n  echo \"Missing GOOGLE_APP_ID in ${PLIST_PATH}\"\n  exit 1\nfi\n\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\" -gsp \"${PLIST_PATH}\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -439,7 +440,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accentPrimary;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2X792CPSD3;
@@ -472,7 +473,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = accentPrimary;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2X792CPSD3;

@@ -1,16 +1,37 @@
 import SwiftUI
 
 struct LivePlaceholderView: View {
+    @Environment(LLAppState.self) private var appState
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(spacing: 12) {
                     Image(systemName: "antenna.radiowaves.left.and.right")
                         .font(.system(size: 30, weight: .regular))
-                        .foregroundStyle(LLColor.subheadlineText)
+                        .foregroundStyle(LLColor.textTertiary)
+
+                    if appState.weatherAlerts.hasActiveSevereAlert,
+                        let activeAlert = appState.weatherAlerts.activeAlert
+                    {
+                        VStack(spacing: 6) {
+                            Text(activeAlert.event)
+                                .localLoopTextStyle(.headline, color: LLColor.textPrimary)
+                                .multilineTextAlignment(.center)
+                            Text(activeAlert.headline)
+                                .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
+                                .multilineTextAlignment(.center)
+                        }
+                        .padding(12)
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(LLColor.surfaceElevated)
+                        )
+                    }
 
                     Text("Live severe weather streams will appear here.")
-                        .localLoopTextStyle(.body, color: LLColor.bodyText)
+                        .localLoopTextStyle(.body, color: LLColor.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
@@ -18,7 +39,7 @@ struct LivePlaceholderView: View {
             }
             .padding(.horizontal, 16)
         }
-        .background(LLColor.background.ignoresSafeArea())
+        .background(LLColor.surfaceBase.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
             ScreenHeader(title: "Live") {
                 EmptyView()
