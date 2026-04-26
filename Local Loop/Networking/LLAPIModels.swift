@@ -102,6 +102,35 @@ struct LLWeatherAlertDTO: Decodable, Identifiable {
     }
 }
 
+struct LLLiveStreamsResponse: Decodable {
+    let market: String
+    let updatedAt: Date
+    let count: Int
+    let stations: [LLLiveStreamStationDTO]
+}
+
+struct LLLiveStreamStationDTO: Decodable, Identifiable {
+    let id: String
+    let callSign: String
+    let name: String
+    let market: String
+    let streamURL: URL
+    let logoSystemImage: String?
+    let summary: String?
+    let isLive: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case callSign
+        case name
+        case market
+        case streamURL = "streamUrl"
+        case logoSystemImage
+        case summary
+        case isLive
+    }
+}
+
 struct LLArticleDTO: Decodable, Identifiable {
     let id: String
     let title: String

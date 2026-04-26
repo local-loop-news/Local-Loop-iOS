@@ -45,7 +45,7 @@ struct FeedView: View {
             ArticleView(article: article)
         }
         .navigationDestination(isPresented: $isShowingLiveCoverage) {
-            LivePlaceholderView()
+            LiveView()
         }
         .onChange(of: sourcePreferenceVersion) {
             Task {

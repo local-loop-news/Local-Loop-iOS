@@ -45,6 +45,16 @@ struct LLMockBackendService: LLBackendService {
         )
     }
 
+    func fetchLiveStreams(market: String) async throws -> LLLiveStreamsResponse {
+        let stations = Self.liveStations.filter { $0.market == market }
+        return LLLiveStreamsResponse(
+            market: market,
+            updatedAt: Date(),
+            count: stations.count,
+            stations: stations
+        )
+    }
+
     private static let sources: [LLSourceDTO] = [
         LLSourceDTO(
             id: "ketv",
@@ -233,4 +243,47 @@ struct LLMockBackendService: LLBackendService {
             )
         ]
     }()
+
+    private static let liveStations: [LLLiveStreamStationDTO] = [
+        LLLiveStreamStationDTO(
+            id: "ketv-live",
+            callSign: "KETV",
+            name: "ABC 7",
+            market: "omaha",
+            streamURL: URL(string: "https://www.ketv.com/nowcast")!,
+            logoSystemImage: "play.tv",
+            summary: "Live weather and breaking coverage across Omaha.",
+            isLive: true
+        ),
+        LLLiveStreamStationDTO(
+            id: "wowt-live",
+            callSign: "WOWT",
+            name: "NBC 6",
+            market: "omaha",
+            streamURL: URL(string: "https://www.wowt.com/livestream/")!,
+            logoSystemImage: "dot.radiowaves.left.and.right",
+            summary: "Storm tracker updates and local severe weather coverage.",
+            isLive: true
+        ),
+        LLLiveStreamStationDTO(
+            id: "kmtv-live",
+            callSign: "KMTV",
+            name: "3 News Now",
+            market: "omaha",
+            streamURL: URL(string: "https://www.3newsnow.com/live")!,
+            logoSystemImage: "video",
+            summary: "Weather center live stream and metro updates.",
+            isLive: true
+        ),
+        LLLiveStreamStationDTO(
+            id: "fox42-live",
+            callSign: "FOX42",
+            name: "KPTM",
+            market: "omaha",
+            streamURL: URL(string: "https://fox42kptm.com/watch")!,
+            logoSystemImage: "antenna.radiowaves.left.and.right",
+            summary: "Local weather coverage and severe alert reporting.",
+            isLive: true
+        )
+    ]
 }

@@ -23,6 +23,8 @@ enum AnalyticsEvent {
     case supportPurchaseFailed(productID: String, productType: String, errorType: String)
     case weatherAlertButtonShown(marketID: String, trigger: String)
     case weatherAlertButtonTapped(marketID: String)
+    case liveScreenViewed(marketID: String, stationCount: Int)
+    case liveStreamTapped(stationID: String, marketID: String, openMode: String)
 
     var name: String {
         switch self {
@@ -58,6 +60,10 @@ enum AnalyticsEvent {
             return "weather_alert_button_shown"
         case .weatherAlertButtonTapped:
             return "weather_alert_button_tapped"
+        case .liveScreenViewed:
+            return "live_screen_viewed"
+        case .liveStreamTapped:
+            return "live_stream_tapped"
         }
     }
 
@@ -139,6 +145,17 @@ enum AnalyticsEvent {
         case let .weatherAlertButtonTapped(marketID):
             return [
                 "market_id": marketID,
+            ]
+        case let .liveScreenViewed(marketID, stationCount):
+            return [
+                "market_id": marketID,
+                "station_count": stationCount,
+            ]
+        case let .liveStreamTapped(stationID, marketID, openMode):
+            return [
+                "station_id": stationID,
+                "market_id": marketID,
+                "open_mode": openMode,
             ]
         }
     }

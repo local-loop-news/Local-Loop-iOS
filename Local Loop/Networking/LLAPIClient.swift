@@ -57,6 +57,14 @@ struct LLAPIClient {
         return try await httpClient.get(request, as: LLWeatherAlertResponse.self)
     }
 
+    func fetchLiveStreams(market: String = "omaha") async throws -> LLLiveStreamsResponse {
+        let request = try makeGETRequest(
+            path: "/api/live-streams",
+            queryItems: [URLQueryItem(name: "market", value: market)]
+        )
+        return try await httpClient.get(request, as: LLLiveStreamsResponse.self)
+    }
+
     private func makeGETRequest(path: String, queryItems: [URLQueryItem] = []) throws -> URLRequest {
         let normalizedPath = path.hasPrefix("/") ? String(path.dropFirst()) : path
 

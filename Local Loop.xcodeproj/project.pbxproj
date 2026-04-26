@@ -445,6 +445,7 @@
 				DEVELOPMENT_TEAM = 2X792CPSD3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Required to provide severe weather alerts and access to local live severe weather coverage.";
 				INFOPLIST_KEY_UIAppFonts = "DesignSystem/Fonts/Inter-VariableFont_opsz,wght.ttf DesignSystem/Fonts/Lato-Bold.ttf DesignSystem/Fonts/Lato-Italic.ttf DesignSystem/Fonts/Lato-Regular.ttf DesignSystem/Fonts/PTSerif-Bold.ttf DesignSystem/Fonts/PTSerif-BoldItalic.ttf DesignSystem/Fonts/PTSerif-Italic.ttf DesignSystem/Fonts/PTSerif-Regular.ttf";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -479,6 +480,7 @@
 				DEVELOPMENT_TEAM = 2X792CPSD3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Required to provide severe weather alerts and access to local live severe weather coverage.";
 				INFOPLIST_KEY_UIAppFonts = "DesignSystem/Fonts/Inter-VariableFont_opsz,wght.ttf DesignSystem/Fonts/Lato-Bold.ttf DesignSystem/Fonts/Lato-Italic.ttf DesignSystem/Fonts/Lato-Regular.ttf DesignSystem/Fonts/PTSerif-Bold.ttf DesignSystem/Fonts/PTSerif-BoldItalic.ttf DesignSystem/Fonts/PTSerif-Italic.ttf DesignSystem/Fonts/PTSerif-Regular.ttf";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
