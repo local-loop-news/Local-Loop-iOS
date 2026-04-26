@@ -61,9 +61,9 @@ struct FeedView: View {
             }
         }
     }
-
+    
     private var header: some View {
-        ScreenHeader(title: "Local Loop", secondaryTitle: "| Omaha") {
+        ScreenHeader(title: "Local Loop", secondaryTitle: appState.market.currentMarket.displayName) {
             if appState.weatherAlerts.hasActiveSevereAlert {
                 Button {
                     isShowingLiveCoverage = true

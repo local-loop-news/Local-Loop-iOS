@@ -250,7 +250,6 @@
 /* Begin PBXShellScriptBuildPhase section */
 		F74392EE2F99A5FC000DCAA6 /* Crashlytics DSYM Upload Script */ = {
 			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
