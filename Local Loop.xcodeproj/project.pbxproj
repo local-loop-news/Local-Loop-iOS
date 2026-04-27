@@ -111,7 +111,7 @@
 				F7F9F39A2F8F232D0056EF4C /* Sources */,
 				F7F9F39B2F8F232D0056EF4C /* Frameworks */,
 				F7F9F39C2F8F232D0056EF4C /* Resources */,
-				F74392EE2F99A5FC000DCAA6 /* Crashlytics DSYM Upload Script */,
+				F74392EE2F99A5FC000DCAA6 /* Upload dSYM to Crashlytics */,
 			);
 			buildRules = (
 			);
@@ -248,8 +248,9 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		F74392EE2F99A5FC000DCAA6 /* Crashlytics DSYM Upload Script */ = {
+		F74392EE2F99A5FC000DCAA6 /* Upload dSYM to Crashlytics */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
@@ -263,7 +264,7 @@
 				"${TARGET_BUILD_DIR}/${EXECUTABLE_PATH}",
 				"${PROJECT_DIR}/Local Loop/Firebase/GoogleService-Info-${CONFIGURATION}.plist",
 			);
-			name = "Crashlytics DSYM Upload Script";
+			name = "Upload dSYM to Crashlytics";
 			outputFileListPaths = (
 			);
 			outputPaths = (
