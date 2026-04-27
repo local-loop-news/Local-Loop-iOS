@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ContentView: View {
-    @Environment(LLAppState.self) private var appState
+    @Environment(AppState.self) private var appState
     @State private var isShowingSplash = true
 
     var body: some View {

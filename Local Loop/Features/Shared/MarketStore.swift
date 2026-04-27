@@ -3,26 +3,26 @@ import Observation
 
 @MainActor
 @Observable
-final class LLMarketStore {
+final class MarketStore {
     private let defaults: UserDefaults
-    private let locationService: any LLLocationService
-    private let resolver: any LLMarketResolver
+    private let locationService: any LocationService
+    private let resolver: any MarketResolver
 
-    var currentMarket: LLMarket
-    var selectionMode: LLMarketSelectionMode
+    var currentMarket: Market
+    var selectionMode: MarketSelectionMode
     var lastResolvedAt: Date?
 
     init(
         defaults: UserDefaults = .standard,
-        locationService: (any LLLocationService)? = nil,
-        resolver: (any LLMarketResolver)? = nil
+        locationService: (any LocationService)? = nil,
+        resolver: (any MarketResolver)? = nil
     ) {
         self.defaults = defaults
-        self.locationService = locationService ?? LLCoreLocationService()
+        self.locationService = locationService ?? CoreLocationService()
         self.resolver = resolver ?? LLDefaultMarketResolver()
 
         if let rawSelectionMode = defaults.string(forKey: SettingsKeys.marketSelectionMode),
-            let parsedMode = LLMarketSelectionMode(rawValue: rawSelectionMode)
+            let parsedMode = MarketSelectionMode(rawValue: rawSelectionMode)
         {
             self.selectionMode = parsedMode
         } else {
@@ -55,7 +55,7 @@ final class LLMarketStore {
         await refreshFromLocationIfNeeded()
     }
 
-    func setManualMarket(_ market: LLMarket) {
+    func setManualMarket(_ market: Market) {
         selectionMode = .manual
         currentMarket = market
         persistState()
@@ -72,7 +72,7 @@ final class LLMarketStore {
     }
 }
 
-enum LLMarketSelectionMode: String {
+enum MarketSelectionMode: String {
     case automaticLocation = "automatic_location"
     case manual
 }

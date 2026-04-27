@@ -1,6 +1,6 @@
 import Foundation
 
-enum LLAnalyticsFactory {
+enum AnalyticsFactory {
     static func makeDefault() -> any AnalyticsClient {
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
             return NoopAnalyticsClient()

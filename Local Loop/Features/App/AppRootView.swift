@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AppRootView: View {
-    @Environment(LLAppState.self) private var appState
+    @Environment(AppState.self) private var appState
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(SettingsKeys.textSize) private var textSizeRawValue = TextSizeOption.medium.rawValue
     @AppStorage(SettingsKeys.appearance) private var appearanceRawValue = AppearanceOption.system.rawValue
@@ -12,7 +12,7 @@ struct AppRootView: View {
     private let analytics: any AnalyticsClient
 
     init(analytics: (any AnalyticsClient)? = nil) {
-        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
+        self.analytics = analytics ?? AnalyticsFactory.makeDefault()
     }
 
     var body: some View {

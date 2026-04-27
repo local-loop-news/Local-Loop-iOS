@@ -19,7 +19,7 @@ final class FeedViewModel {
     init() {
         self.backendService = LLBackendServiceFactory.makeDefault()
         self.sourcePreferencesStore = SourcePreferencesStore()
-        self.analytics = LLAnalyticsFactory.makeDefault()
+        self.analytics = AnalyticsFactory.makeDefault()
     }
 
     init(
@@ -29,7 +29,7 @@ final class FeedViewModel {
     ) {
         self.backendService = backendService ?? LLBackendServiceFactory.makeDefault()
         self.sourcePreferencesStore = sourcePreferencesStore
-        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
+        self.analytics = analytics ?? AnalyticsFactory.makeDefault()
     }
 
     var featuredArticle: FeedArticle? {

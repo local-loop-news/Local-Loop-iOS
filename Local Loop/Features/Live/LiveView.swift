@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LiveView: View {
-    @Environment(LLAppState.self) private var appState
+    @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @AppStorage(SettingsKeys.openLinksBehavior) private var openLinksBehaviorRaw = LinkOpenBehavior.inAppBrowser.rawValue
@@ -308,8 +308,8 @@ private func makeLivePreviewViewModel() -> LiveViewModel {
 }
 
 @MainActor
-private func makeLivePreviewAppState(showAlert: Bool) -> LLAppState {
-    let appState = LLAppState()
+private func makeLivePreviewAppState(showAlert: Bool) -> AppState {
+    let appState = AppState()
 
     if showAlert {
         appState.weatherAlerts.hasActiveSevereAlert = true

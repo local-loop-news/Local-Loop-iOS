@@ -1,12 +1,12 @@
 import CoreLocation
 import Foundation
 
-protocol LLMarketResolver {
-    func resolveMarket(for location: CLLocation?) -> LLMarket
+protocol MarketResolver {
+    func resolveMarket(for location: CLLocation?) -> Market
 }
 
-struct LLDefaultMarketResolver: LLMarketResolver {
-    func resolveMarket(for location: CLLocation?) -> LLMarket {
+struct LLDefaultMarketResolver: MarketResolver {
+    func resolveMarket(for location: CLLocation?) -> Market {
         guard let location else {
             return .omaha
         }

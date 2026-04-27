@@ -2,7 +2,7 @@ import SwiftUI
 
 #if DEBUG
 struct DebugMenuView: View {
-    @Environment(LLAppState.self) private var appState
+    @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SettingsKeys.debugEnvironment) private var debugEnvironmentRaw = DebugEnvironmentOption.local.rawValue
     @AppStorage(SettingsKeys.debugForceWeatherAlert) private var debugForceWeatherAlert = false

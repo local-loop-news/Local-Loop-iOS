@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct FeedView: View {
-    @Environment(LLAppState.self) private var appState
+    @Environment(AppState.self) private var appState
     @AppStorage(SettingsKeys.showImages) private var showsImages = true
     @AppStorage(SourcePreferencesStore.changeVersionKey) private var sourcePreferenceVersion = 0
     @State private var viewModel = FeedViewModel()

@@ -16,7 +16,7 @@ final class LiveViewModel {
         analytics: (any AnalyticsClient)? = nil
     ) {
         self.backendService = backendService ?? LLBackendServiceFactory.makeDefault()
-        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
+        self.analytics = analytics ?? AnalyticsFactory.makeDefault()
     }
 
     func loadIfNeeded(marketID: String) async {

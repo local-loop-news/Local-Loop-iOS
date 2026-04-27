@@ -3,7 +3,7 @@ import Observation
 
 @MainActor
 @Observable
-final class LLWeatherAlertStore {
+final class WeatherAlertStore {
     @ObservationIgnored private let backendService: any LLBackendService
     @ObservationIgnored private let analytics: any AnalyticsClient
 
@@ -17,7 +17,7 @@ final class LLWeatherAlertStore {
         analytics: (any AnalyticsClient)? = nil
     ) {
         self.backendService = backendService ?? LLBackendServiceFactory.makeDefault()
-        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
+        self.analytics = analytics ?? AnalyticsFactory.makeDefault()
     }
 
     func refresh(marketID: String, trigger: LLWeatherAlertRefreshTrigger) async {

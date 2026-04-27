@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SourcesView: View {
-    @Environment(LLAppState.self) private var appState
+    @Environment(AppState.self) private var appState
     @State private var viewModel = SourcesViewModel()
 
     var body: some View {

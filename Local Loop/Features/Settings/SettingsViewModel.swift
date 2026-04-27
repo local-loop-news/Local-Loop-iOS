@@ -20,7 +20,7 @@ final class SettingsViewModel {
         analytics: (any AnalyticsClient)? = nil
     ) {
         self.defaults = defaults
-        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
+        self.analytics = analytics ?? AnalyticsFactory.makeDefault()
 
         let storedTextSize = defaults.string(forKey: SettingsKeys.textSize)
         textSize = TextSizeOption(rawValue: storedTextSize ?? "") ?? .medium

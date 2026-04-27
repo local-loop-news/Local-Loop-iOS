@@ -16,7 +16,7 @@ final class SourcesViewModel {
     init() {
         self.backendService = LLBackendServiceFactory.makeDefault()
         self.preferencesStore = SourcePreferencesStore()
-        self.analytics = LLAnalyticsFactory.makeDefault()
+        self.analytics = AnalyticsFactory.makeDefault()
     }
 
     init(
@@ -26,7 +26,7 @@ final class SourcesViewModel {
     ) {
         self.backendService = backendService ?? LLBackendServiceFactory.makeDefault()
         self.preferencesStore = preferencesStore
-        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
+        self.analytics = analytics ?? AnalyticsFactory.makeDefault()
     }
 
     func loadIfNeeded(marketID: String) async {

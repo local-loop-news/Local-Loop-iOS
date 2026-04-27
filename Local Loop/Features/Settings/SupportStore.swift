@@ -17,7 +17,7 @@ final class SupportStore {
 
     init(defaults: UserDefaults = .standard, analytics: (any AnalyticsClient)? = nil) {
         self.defaults = defaults
-        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
+        self.analytics = analytics ?? AnalyticsFactory.makeDefault()
         hasActiveSubscription = defaults.bool(forKey: SettingsKeys.hasActiveSupportSubscription)
     }
 

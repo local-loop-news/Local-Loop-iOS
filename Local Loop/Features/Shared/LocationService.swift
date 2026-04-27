@@ -2,14 +2,14 @@ import CoreLocation
 import Foundation
 
 @MainActor
-protocol LLLocationService {
+protocol LocationService {
     var authorizationStatus: CLAuthorizationStatus { get }
     func requestAuthorizationIfNeeded() async
     func requestCurrentLocation() async -> CLLocation?
 }
 
 @MainActor
-final class LLCoreLocationService: NSObject, LLLocationService {
+final class CoreLocationService: NSObject, LocationService {
     private let manager = CLLocationManager()
 
     private var authorizationContinuation: CheckedContinuation<Void, Never>?
@@ -68,7 +68,7 @@ final class LLCoreLocationService: NSObject, LLLocationService {
     }
 }
 
-extension LLCoreLocationService: CLLocationManagerDelegate {
+extension CoreLocationService: CLLocationManagerDelegate {
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         authorizationContinuation?.resume()
         authorizationContinuation = nil

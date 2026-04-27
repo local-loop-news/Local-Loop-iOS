@@ -10,7 +10,7 @@ import SwiftUI
 
 @main
 struct Local_LoopApp: App {
-    @State private var appState = LLAppState()
+    @State private var appState = AppState()
     
     init() {
         configureFirebase()

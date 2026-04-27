@@ -12,7 +12,7 @@ struct ArticleView: View {
 
     init(article: FeedArticle, analytics: (any AnalyticsClient)? = nil) {
         self.article = article
-        self.analytics = analytics ?? LLAnalyticsFactory.makeDefault()
+        self.analytics = analytics ?? AnalyticsFactory.makeDefault()
     }
 
     var body: some View {
