@@ -5,8 +5,10 @@ struct FeedView: View {
     @AppStorage(SettingsKeys.showImages) private var showsImages = true
     @AppStorage(SourcePreferencesStore.changeVersionKey) private var sourcePreferenceVersion = 0
     @State private var viewModel = FeedViewModel()
+    @State private var supportStore = SupportStore()
     @State private var failedImageArticleIDs: Set<String> = []
     @State private var isShowingLiveCoverage = false
+    @State private var isShowingSupportSheet = false
 
     private var currentMarketID: String {
         appState.market.currentMarket.id
@@ -47,6 +49,9 @@ struct FeedView: View {
         .navigationDestination(isPresented: $isShowingLiveCoverage) {
             LiveView()
         }
+        .sheet(isPresented: $isShowingSupportSheet) {
+            SupportSheetView(supportStore: supportStore)
+        }
         .onChange(of: sourcePreferenceVersion) {
             Task {
                 await viewModel.refreshForSourcePreferencesChange(marketID: currentMarketID)
@@ -81,7 +86,20 @@ struct FeedView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Open Live severe weather coverage")
             } else {
-                EmptyView()
+                Button {
+                    isShowingSupportSheet = true
+                } label: {
+                    Label("Donate", systemImage: "heart.fill")
+                        .localLoopTextStyle(.caption, color: LLColor.surfaceBase)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(
+                            Capsule(style: .continuous)
+                                .fill(LLColor.accentPrimary)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open donation options")
             }
         } bottom: {
             ScrollView(.horizontal, showsIndicators: false) {

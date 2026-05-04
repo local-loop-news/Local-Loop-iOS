@@ -8,7 +8,7 @@ final class SupportStore {
     private let defaults: UserDefaults
     private let analytics: any AnalyticsClient
 
-    private(set) var tipProducts: [Product] = []
+    private(set) var donationProducts: [Product] = []
     private(set) var subscriptionProducts: [Product] = []
     private(set) var hasActiveSubscription: Bool
     private(set) var isLoadingProducts = false
@@ -30,7 +30,7 @@ final class SupportStore {
         do {
             let products = try await Product.products(for: Self.allProductIDs)
 
-            tipProducts = products
+            donationProducts = products
                 .filter { $0.type == .consumable }
                 .sorted { $0.price < $1.price }
 
@@ -38,7 +38,7 @@ final class SupportStore {
                 .filter { $0.type == .autoRenewable }
                 .sorted { $0.price < $1.price }
         } catch {
-            tipProducts = []
+            donationProducts = []
             subscriptionProducts = []
 
             analytics.track(
@@ -173,7 +173,7 @@ final class SupportStore {
     private func analyticsProductType(for product: Product) -> String {
         switch product.type {
         case .consumable:
-            return "tip"
+            return "donation"
         case .autoRenewable:
             return "subscription"
         default:
@@ -195,20 +195,20 @@ enum SupportPurchaseResult {
 }
 
 extension SupportStore {
-    static let tipSmallProductID = "tip_small"
-    static let tipMediumProductID = "tip_medium"
-    static let tipLargeProductID = "tip_large"
+    static let donationSmallProductID = "small_donation"
+    static let donationMediumProductID = "medium_donation"
+    static let donationLargeProductID = "large_donation"
     static let supportMonthlyProductID = "support_monthly"
 
-    static let tipProductIDs: Set<String> = [
-        tipSmallProductID,
-        tipMediumProductID,
-        tipLargeProductID,
+    static let donationProductIDs: Set<String> = [
+        donationSmallProductID,
+        donationMediumProductID,
+        donationLargeProductID,
     ]
 
     static let subscriptionProductIDs: Set<String> = [
         supportMonthlyProductID,
     ]
 
-    static let allProductIDs: Set<String> = tipProductIDs.union(subscriptionProductIDs)
+    static let allProductIDs: Set<String> = donationProductIDs.union(subscriptionProductIDs)
 }

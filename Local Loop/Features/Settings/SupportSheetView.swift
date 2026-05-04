@@ -6,14 +6,14 @@ struct SupportSheetView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var purchaseStatusMessage: String?
-    @State private var selectedTipProductID: String?
+    @State private var selectedDonationProductID: String?
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if supportStore.isLoadingProducts,
-                        supportStore.tipProducts.isEmpty,
+                        supportStore.donationProducts.isEmpty,
                         supportStore.subscriptionProducts.isEmpty
                     {
                         ProgressView("Loading support options…")
@@ -21,7 +21,8 @@ struct SupportSheetView: View {
                             .frame(maxWidth: .infinity, alignment: .center)
                             .padding(.top, 64)
                     } else {
-                        tipSection
+                        missionSection
+                        donationSection
                         monthlySupportSection
                     }
                 }
@@ -40,6 +41,7 @@ struct SupportSheetView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Close support options")
                 }
+                .padding(.top, 16)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if let purchaseStatusMessage {
@@ -59,30 +61,45 @@ struct SupportSheetView: View {
             .task {
                 await supportStore.loadProducts()
                 await supportStore.refreshSubscriptionStatus()
-                selectDefaultTipIfNeeded()
+                selectDefaultDonationIfNeeded()
             }
-            .onChange(of: supportStore.tipProducts.map(\.id)) {
-                selectDefaultTipIfNeeded()
+            .onChange(of: supportStore.donationProducts.map(\.id)) {
+                selectDefaultDonationIfNeeded()
             }
             .toolbar(.hidden, for: .navigationBar)
         }
     }
 
-    private var tipSection: some View {
+    private var missionSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Built to serve Omaha readers.")
+                .localLoopTextStyle(.articleHeadline, color: LLColor.textPrimary)
+
+            Text("We built Local Loop to make local journalism easier to follow: one place for trusted sources, presented as published.")
+                .localLoopTextStyle(.body, color: LLColor.textSecondary)
+
+            Text("Donations directly support development, maintenance, and a calm reading experience free from ad-driven design.")
+                .localLoopTextStyle(.body, color: LLColor.textSecondary)
+                .padding(.bottom, 8)
+        }
+        .padding(.top, 16)
+    }
+
+    private var donationSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionHeader(title: "One-Time Donations")
 
-            Text("Choose a one-time tip to support local journalism in Omaha.")
-                .localLoopTextStyle(.body, color: LLColor.textSecondary)
-                .padding(.bottom, 8)
+//            Text("Support Local Loop with a one-time donation.")
+//                .localLoopTextStyle(.body, color: LLColor.textSecondary)
+//                .padding(.bottom, 8)
 
-            if supportStore.tipProducts.isEmpty {
-                Text("Tip options are unavailable right now.")
+            if supportStore.donationProducts.isEmpty {
+                Text("Donation options are unavailable right now.")
                     .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                     .padding(.vertical, 14)
             } else {
-                Picker("Tip Amount", selection: selectedTipBinding) {
-                    ForEach(supportStore.tipProducts, id: \.id) { product in
+                Picker("Donation Amount", selection: selectedDonationBinding) {
+                    ForEach(supportStore.donationProducts, id: \.id) { product in
                         Text(product.displayPrice)
                             .tag(Optional(product.id))
                     }
@@ -91,13 +108,13 @@ struct SupportSheetView: View {
                 .padding(.vertical, 8)
 
                 Button {
-                    guard let selectedTipProduct else { return }
+                    guard let selectedDonationProduct else { return }
                     purchaseStatusMessage = nil
                     Task {
-                        await purchase(selectedTipProduct)
+                        await purchase(selectedDonationProduct)
                     }
                 } label: {
-                    if let selectedTipProduct, supportStore.purchaseInFlightProductID == selectedTipProduct.id {
+                    if let selectedDonationProduct, supportStore.purchaseInFlightProductID == selectedDonationProduct.id {
                         ProgressView()
                             .frame(maxWidth: .infinity)
                     } else {
@@ -112,7 +129,7 @@ struct SupportSheetView: View {
                         .fill(LLColor.accentPrimary)
                 )
                 .buttonStyle(.plain)
-                .disabled(selectedTipProduct == nil || supportStore.purchaseInFlightProductID != nil)
+                .disabled(selectedDonationProduct == nil || supportStore.purchaseInFlightProductID != nil)
                 .padding(.bottom, 14)
             }
 
@@ -126,7 +143,7 @@ struct SupportSheetView: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(title: "Monthly Support")
 
-            Text("Become a monthly supporter and keep Local Loop ad-free.")
+            Text("Become a monthly supporter to help keep Local Loop sustainable long-term.")
                 .localLoopTextStyle(.body, color: LLColor.textSecondary)
                 .padding(.bottom, 8)
 
@@ -189,36 +206,36 @@ struct SupportSheetView: View {
         .padding(.vertical, 14)
     }
 
-    private var selectedTipBinding: Binding<String?> {
+    private var selectedDonationBinding: Binding<String?> {
         Binding(
-            get: { selectedTipProductID },
+            get: { selectedDonationProductID },
             set: { newValue in
-                selectedTipProductID = newValue
+                selectedDonationProductID = newValue
             }
         )
     }
 
-    private var selectedTipProduct: Product? {
-        guard let selectedTipProductID else {
+    private var selectedDonationProduct: Product? {
+        guard let selectedDonationProductID else {
             return nil
         }
 
-        return supportStore.tipProducts.first(where: { $0.id == selectedTipProductID })
+        return supportStore.donationProducts.first(where: { $0.id == selectedDonationProductID })
     }
 
-    private func selectDefaultTipIfNeeded() {
-        let availableTipIDs = Set(supportStore.tipProducts.map(\.id))
+    private func selectDefaultDonationIfNeeded() {
+        let availableDonationIDs = Set(supportStore.donationProducts.map(\.id))
 
-        if let selectedTipProductID, availableTipIDs.contains(selectedTipProductID) {
+        if let selectedDonationProductID, availableDonationIDs.contains(selectedDonationProductID) {
             return
         }
 
-        if availableTipIDs.contains(SupportStore.tipMediumProductID) {
-            self.selectedTipProductID = SupportStore.tipMediumProductID
+        if availableDonationIDs.contains(SupportStore.donationMediumProductID) {
+            self.selectedDonationProductID = SupportStore.donationMediumProductID
             return
         }
 
-        selectedTipProductID = supportStore.tipProducts.first?.id
+        selectedDonationProductID = supportStore.donationProducts.first?.id
     }
 
     private func purchase(_ product: Product) async {

@@ -7,46 +7,46 @@
     {
       "displayPrice" : "2.99",
       "familyShareable" : false,
-      "internalID" : "tip-small",
+      "internalID" : "donation-small",
       "localizations" : [
         {
-          "description" : "Support Local Loop with a small one-time tip.",
-          "displayName" : "Small Tip",
+          "description" : "Support Local Loop with a small one-time donation.",
+          "displayName" : "Small Donation",
           "locale" : "en_US"
         }
       ],
-      "productID" : "tip_small",
-      "referenceName" : "Small Tip",
+      "productID" : "small_donation",
+      "referenceName" : "Small Donation",
       "type" : "Consumable"
     },
     {
       "displayPrice" : "9.99",
       "familyShareable" : false,
-      "internalID" : "tip-medium",
+      "internalID" : "donation-medium",
       "localizations" : [
         {
-          "description" : "Support Local Loop with a medium one-time tip.",
-          "displayName" : "Medium Tip",
+          "description" : "Support Local Loop with a medium one-time donation.",
+          "displayName" : "Medium Donation",
           "locale" : "en_US"
         }
       ],
-      "productID" : "tip_medium",
-      "referenceName" : "Medium Tip",
+      "productID" : "medium_donation",
+      "referenceName" : "Medium Donation",
       "type" : "Consumable"
     },
     {
       "displayPrice" : "24.99",
       "familyShareable" : false,
-      "internalID" : "tip-large",
+      "internalID" : "donation-large",
       "localizations" : [
         {
-          "description" : "Support Local Loop with a large one-time tip.",
-          "displayName" : "Large Tip",
+          "description" : "Support Local Loop with a large one-time donation.",
+          "displayName" : "Large Donation",
           "locale" : "en_US"
         }
       ],
-      "productID" : "tip_large",
-      "referenceName" : "Large Tip",
+      "productID" : "large_donation",
+      "referenceName" : "Large Donation",
       "type" : "Consumable"
     }
   ],
