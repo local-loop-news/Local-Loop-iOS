@@ -10,16 +10,36 @@ import SwiftUI
 struct ContentView: View {
     @Environment(AppState.self) private var appState
     @State private var isShowingSplash = true
+    @AppStorage(SettingsKeys.hasCompletedOnboarding) private var hasCompletedOnboarding = false
 
     var body: some View {
         ZStack {
-            AppRootView()
+            if hasCompletedOnboarding {
+                AppRootView()
+                    .transition(
+                        .asymmetric(
+                            insertion: .move(edge: .bottom).combined(with: .opacity),
+                            removal: .opacity
+                        )
+                    )
+                    .zIndex(1)
+            } else {
+                OnboardingView()
+                    .transition(
+                        .asymmetric(
+                            insertion: .identity,
+                            removal: .opacity
+                        )
+                    )
+                    .zIndex(0)
+            }
 
             if isShowingSplash {
                 SplashView()
                     .transition(.opacity)
             }
         }
+        .animation(.easeInOut(duration: 0.35), value: hasCompletedOnboarding)
         .task {
             await bootstrapApp()
         }

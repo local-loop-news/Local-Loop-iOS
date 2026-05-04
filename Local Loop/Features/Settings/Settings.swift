@@ -9,6 +9,7 @@ enum SettingsKeys {
     static let hasActiveSupportSubscription = "settings.hasActiveSupportSubscription"
     static let marketID = "settings.market.id"
     static let marketSelectionMode = "settings.market.selectionMode"
+    static let hasCompletedOnboarding = "settings.hasCompletedOnboarding"
 }
 
 enum TextSizeOption: String, CaseIterable, Identifiable {
