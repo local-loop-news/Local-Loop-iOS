@@ -5,13 +5,16 @@ struct FeedView: View {
     @AppStorage(SettingsKeys.showImages) private var showsImages = true
     @AppStorage(SourcePreferencesStore.changeVersionKey) private var sourcePreferenceVersion = 0
     @State private var viewModel = FeedViewModel()
-    @State private var supportStore = SupportStore()
     @State private var failedImageArticleIDs: Set<String> = []
     @State private var isShowingLiveCoverage = false
     @State private var isShowingSupportSheet = false
 
     private var currentMarketID: String {
         appState.market.currentMarket.id
+    }
+
+    private var supportStore: SupportStore {
+        appState.support
     }
 
     var body: some View {

@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(AppState.self) private var appState
     @State private var viewModel = SettingsViewModel()
-    @State private var supportStore = SupportStore()
     @State private var isShowingSupportSheet = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -98,9 +98,6 @@ struct SettingsView: View {
             await supportStore.refreshSubscriptionStatus()
             trackSupportCTAView()
         }
-        .task {
-            await supportStore.observeTransactionUpdates()
-        }
         .onChange(of: supportStore.hasActiveSubscription) {
             trackSupportCTAView()
         }
@@ -183,6 +180,10 @@ struct SettingsView: View {
         Rectangle()
             .fill(LLColor.borderSubtle)
             .frame(height: 1)
+    }
+
+    private var supportStore: SupportStore {
+        appState.support
     }
 }
 

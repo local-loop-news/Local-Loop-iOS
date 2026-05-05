@@ -41,6 +41,7 @@ struct ContentView: View {
         }
         .animation(.easeInOut(duration: 0.35), value: hasCompletedOnboarding)
         .task {
+            appState.support.startObservingTransactionUpdatesIfNeeded()
             await bootstrapApp()
         }
     }

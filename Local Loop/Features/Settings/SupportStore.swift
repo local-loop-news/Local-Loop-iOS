@@ -14,11 +14,16 @@ final class SupportStore {
     private(set) var isLoadingProducts = false
     private(set) var isRefreshingSubscriptionStatus = false
     var purchaseInFlightProductID: String?
+    @ObservationIgnored private var transactionUpdatesTask: Task<Void, Never>?
 
     init(defaults: UserDefaults = .standard, analytics: (any AnalyticsClient)? = nil) {
         self.defaults = defaults
         self.analytics = analytics ?? AnalyticsFactory.makeDefault()
         hasActiveSubscription = defaults.bool(forKey: SettingsKeys.hasActiveSupportSubscription)
+    }
+
+    deinit {
+        transactionUpdatesTask?.cancel()
     }
 
     func loadProducts() async {
@@ -155,7 +160,16 @@ final class SupportStore {
         defaults.set(isActive, forKey: SettingsKeys.hasActiveSupportSubscription)
     }
 
-    func observeTransactionUpdates() async {
+    func startObservingTransactionUpdatesIfNeeded() {
+        guard transactionUpdatesTask == nil else { return }
+
+        transactionUpdatesTask = Task { [weak self] in
+            guard let self else { return }
+            await self.observeTransactionUpdates()
+        }
+    }
+
+    private func observeTransactionUpdates() async {
         for await update in Transaction.updates {
             guard case let .verified(transaction) = update else {
                 continue
@@ -168,6 +182,8 @@ final class SupportStore {
                 updateSubscriptionState(isActive)
             }
         }
+
+        transactionUpdatesTask = nil
     }
 
     private func analyticsProductType(for product: Product) -> String {

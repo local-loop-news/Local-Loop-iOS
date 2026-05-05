@@ -14,4 +14,5 @@ final class AppState {
     let navigation = AppNavigationStore()
     let market = MarketStore()
     let weatherAlerts = WeatherAlertStore()
+    let support = SupportStore()
 }
