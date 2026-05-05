@@ -8,6 +8,7 @@ struct FeedView: View {
     @State private var failedImageArticleIDs: Set<String> = []
     @State private var isShowingLiveCoverage = false
     @State private var isShowingSupportSheet = false
+    @GestureState private var isInteractingWithCategoryStrip = false
 
     private var currentMarketID: String {
         appState.market.currentMarket.id
@@ -32,6 +33,7 @@ struct FeedView: View {
                 }
             }
         }
+        .scrollDisabled(isInteractingWithCategoryStrip)
         .background(LLColor.surfaceBase.ignoresSafeArea())
         .safeAreaInset(edge: .top, spacing: 0) {
             header
@@ -113,6 +115,12 @@ struct FeedView: View {
                 }
                 .padding(.vertical, 2)
             }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .updating($isInteractingWithCategoryStrip) { _, state, _ in
+                        state = true
+                    }
+            )
         }
     }
 
