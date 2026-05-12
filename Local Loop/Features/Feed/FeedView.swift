@@ -158,7 +158,7 @@ struct FeedView: View {
 
                     if shouldRenderImage(for: article) == false {
                         NavigationLink(value: article) {
-                            LLArticleCardNoImage(
+                            ArticleCardNoImage(
                                 sourceName: article.source,
                                 sourceColor: article.sourceColor,
                                 timeAgo: article.relativeTimeText,

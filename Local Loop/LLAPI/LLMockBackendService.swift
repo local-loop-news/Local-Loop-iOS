@@ -12,9 +12,21 @@ struct LLMockBackendService: LLBackendService {
     ) async throws -> LLFeedResponse {
         let normalizedCategory = category?.lowercased()
         let normalizedSource = source?.lowercased()
+        let breakingThreshold = Date().addingTimeInterval(-60 * 60)
 
         let filtered = Self.articles.filter { article in
-            let categoryMatches = normalizedCategory == nil || normalizedCategory == "all" || article.category == normalizedCategory
+            let categoryMatches: Bool = {
+                guard let normalizedCategory, normalizedCategory != "all" else {
+                    return true
+                }
+
+                if normalizedCategory == "breaking" {
+                    return article.publishedAt >= breakingThreshold
+                }
+
+                return article.category == normalizedCategory
+            }()
+
             let sourceMatches = normalizedSource == nil || article.sourceID.lowercased() == normalizedSource
             return categoryMatches && sourceMatches
         }

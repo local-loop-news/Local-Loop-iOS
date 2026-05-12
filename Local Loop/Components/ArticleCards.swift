@@ -22,23 +22,14 @@ struct ArticleCard: View {
     }
 
     private var cardContent: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 8) {
+        HStack(alignment: .top, spacing: 8) {
+            VStack {
                 ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
-                
                 Text(headline)
                     .localLoopTextStyle(.articleHeadline, color: LLColor.textPrimary)
-                    .lineSpacing(4)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                Text(summary)
-                    .localLoopTextStyle(.articleSummary, color: LLColor.textTertiary)
-                    .lineSpacing(6)
-                    .lineLimit(2)
+                    .lineSpacing(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-
             RemoteArticleImage(
                 imageURL: imageURL,
                 cornerRadius: 4,
@@ -78,7 +69,7 @@ struct FeaturedArticleCard: View {
     }
 
     private var cardContent: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             Group {
                 if let imageURL {
                     RemoteArticleImage(
@@ -104,20 +95,20 @@ struct FeaturedArticleCard: View {
 
             Text(headline)
                 .localLoopTextStyle(.featuredHeadline, color: LLColor.textPrimary)
-                .lineSpacing(7)
+                .lineSpacing(2)
                 .lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(summary)
                 .localLoopTextStyle(.articleSummary, color: LLColor.textTertiary)
-                .lineSpacing(6)
+                .lineSpacing(4)
                 .lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
-struct LLArticleCardNoImage: View {
+struct ArticleCardNoImage: View {
     var sourceName: String
     var sourceColor: Color
     var timeAgo: String
@@ -142,13 +133,13 @@ struct LLArticleCardNoImage: View {
 
             Text(headline)
                 .localLoopTextStyle(.articleHeadline, color: LLColor.textPrimary)
-                .lineSpacing(4)
-                .lineLimit(2)
+                .lineSpacing(2)
+                .lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(summary)
                 .localLoopTextStyle(.articleSummary, color: LLColor.textTertiary)
-                .lineSpacing(6)
+                .lineSpacing(4)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -191,6 +182,17 @@ private struct ArticleMetaRow: View {
     )
 }
 
+#Preview("Article - Long Headline") {
+    ArticleCard(
+        sourceName: "Source Name",
+        sourceColor: LLSourceColor.color(for: "ketv"),
+        imageURL: URL(string: "https://example.com/image.jpg")!,
+        timeAgo: "23 min ago",
+        headline: "Article Headline Goes Here, Article Headline Goes Here Across Two Lines Maximum, Article Headline Goes Here Across Two Lines Maximum",
+        summary: "A brief summary of the article content, typically one to two lines of descriptive text."
+    )
+}
+
 #Preview("Featured") {
     FeaturedArticleCard(
         sourceName: "Source Name",
@@ -203,7 +205,7 @@ private struct ArticleMetaRow: View {
 }
 
 #Preview("No Image") {
-    LLArticleCardNoImage(
+    ArticleCardNoImage(
         sourceName: "Source Name",
         sourceColor: LLSourceColor.color(for: "kmtv"),
         timeAgo: "23 min ago",
