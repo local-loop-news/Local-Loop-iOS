@@ -21,12 +21,12 @@ struct ArticleView: View {
                 if let imageURL = article.imageURL {
                     RemoteArticleImage(imageURL: imageURL, cornerRadius: 0, onStateChange: nil)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 240)
+                        .frame(height: ArticleSpacing.detailHeroImageHeight)
                         .clipped()
                 }
 
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: ArticleSpacing.space16) {
+                    HStack(spacing: ArticleSpacing.space4) {
                         RoundedRectangle(cornerRadius: 3, style: .continuous)
                             .fill(article.sourceColor)
                             .frame(width: 16, height: 16)
@@ -38,12 +38,12 @@ struct ArticleView: View {
 
                     Text(article.title)
                         .localLoopTextStyle(.featuredHeadline, color: LLColor.textPrimary)
-                        .lineSpacing(6)
+                        .lineSpacing(ArticleSpacing.headlineLineSpacing)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text(article.summary)
                         .localLoopTextStyle(.body, color: LLColor.textSecondary)
-                        .lineSpacing(6)
+                        .lineSpacing(ArticleSpacing.summaryLineSpacing)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Button {
@@ -52,16 +52,16 @@ struct ArticleView: View {
                         Label("Read Full Story", systemImage: "arrow.up.right.square")
                             .localLoopTextStyle(.callout, color: .white)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
+                            .padding(.vertical, ArticleSpacing.space12)
                             .background(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                RoundedRectangle(cornerRadius: ArticleSpacing.detailButtonCornerRadius, style: .continuous)
                                     .fill(LLColor.accentPrimary)
                             )
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Read full story from \(article.source)")
                 }
-                .padding(20)
+                .padding(ArticleSpacing.space20)
             }
         }
         .background(LLColor.surfaceBase.ignoresSafeArea())

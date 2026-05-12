@@ -1,5 +1,21 @@
 import SwiftUI
 
+private enum ArticleCardMetrics {
+    static let itemSpacing4: CGFloat = ArticleSpacing.space4
+    static let itemSpacing8: CGFloat = ArticleSpacing.space8
+    static let itemSpacing16: CGFloat = ArticleSpacing.space16
+
+    static let rowImageSize: CGFloat = 80
+    static let rowImageCornerRadius: CGFloat = 4
+
+    static let featuredImageHeight: CGFloat = 180
+    static let featuredImageCornerRadius: CGFloat = 8
+
+    static let headlineLineSpacing: CGFloat = ArticleSpacing.headlineLineSpacing
+    static let summaryLineSpacing: CGFloat = ArticleSpacing.summaryLineSpacing
+    static let summaryVisibleMaxHeadlineLines = 2
+}
+
 struct ArticleCard: View {
     var sourceName: String
     var sourceColor: Color
@@ -9,6 +25,8 @@ struct ArticleCard: View {
     var summary: String
     var onTap: (() -> Void)?
     var onImageFailure: (() -> Void)?
+
+    @State private var headlineLineCount = 1
 
     var body: some View {
         if let onTap {
@@ -22,28 +40,51 @@ struct ArticleCard: View {
     }
 
     private var cardContent: some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack {
-                ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
-                Text(headline)
-                    .localLoopTextStyle(.articleHeadline, color: LLColor.textPrimary)
-                    .lineSpacing(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            RemoteArticleImage(
-                imageURL: imageURL,
-                cornerRadius: 4,
-                onStateChange: { state in
-                    if state == .failure {
-                        onImageFailure?()
+        VStack(alignment: .leading, spacing: ArticleCardMetrics.itemSpacing8) {
+            ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
+            HStack(alignment: .top, spacing: ArticleCardMetrics.itemSpacing8) {
+                VStack(alignment: .leading, spacing: ArticleCardMetrics.itemSpacing8) {
+                    Text(headline)
+                        .localLoopTextStyle(.articleHeadline, color: LLColor.textPrimary)
+                        .lineSpacing(ArticleCardMetrics.headlineLineSpacing)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                    if headlineLineCount <= ArticleCardMetrics.summaryVisibleMaxHeadlineLines {
+                        Text(summary)
+                            .localLoopTextStyle(.articleSummary, color: LLColor.textTertiary)
+                            .lineSpacing(ArticleCardMetrics.summaryLineSpacing)
+                            .lineLimit(2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-            )
-            .frame(width: 80, height: 80)
-            .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .background {
+                    GeometryReader { proxy in
+                        LineCountReader(
+                            text: headline,
+                            style: .articleHeadline,
+                            lineSpacing: ArticleCardMetrics.headlineLineSpacing,
+                            width: proxy.size.width,
+                            lineCount: $headlineLineCount
+                        )
+                    }
+                }
+
+                RemoteArticleImage(
+                    imageURL: imageURL,
+                    cornerRadius: ArticleCardMetrics.rowImageCornerRadius,
+                    onStateChange: { state in
+                        if state == .failure {
+                            onImageFailure?()
+                        }
+                    }
+                )
+                .frame(width: ArticleCardMetrics.rowImageSize, height: ArticleCardMetrics.rowImageSize)
+                .clipped()
+                .clipShape(RoundedRectangle(cornerRadius: ArticleCardMetrics.rowImageCornerRadius, style: .continuous))
+            }
         }
-        .padding(.vertical, 16)
+
+        .padding(.vertical, ArticleCardMetrics.itemSpacing16)
     }
 }
 
@@ -69,12 +110,12 @@ struct FeaturedArticleCard: View {
     }
 
     private var cardContent: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: ArticleCardMetrics.itemSpacing8) {
             Group {
                 if let imageURL {
                     RemoteArticleImage(
                         imageURL: imageURL,
-                        cornerRadius: 6,
+                        cornerRadius: ArticleCardMetrics.featuredImageCornerRadius,
                         onStateChange: { state in
                             if state == .failure {
                                 onImageFailure?()
@@ -82,26 +123,20 @@ struct FeaturedArticleCard: View {
                         }
                     )
                 } else {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle(cornerRadius: ArticleCardMetrics.featuredImageCornerRadius, style: .continuous)
                         .fill(LLColor.fillSubtle)
                 }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 180)
+            .frame(height: ArticleCardMetrics.featuredImageHeight)
             .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: ArticleCardMetrics.featuredImageCornerRadius, style: .continuous))
 
             ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
 
             Text(headline)
                 .localLoopTextStyle(.featuredHeadline, color: LLColor.textPrimary)
-                .lineSpacing(2)
-                .lineLimit(3)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            Text(summary)
-                .localLoopTextStyle(.articleSummary, color: LLColor.textTertiary)
-                .lineSpacing(4)
+                .lineSpacing(ArticleCardMetrics.headlineLineSpacing)
                 .lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -128,22 +163,22 @@ struct ArticleCardNoImage: View {
     }
 
     private var cardContent: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: ArticleCardMetrics.itemSpacing8) {
             ArticleMetaRow(sourceName: sourceName, sourceColor: sourceColor, timeAgo: timeAgo)
 
             Text(headline)
                 .localLoopTextStyle(.articleHeadline, color: LLColor.textPrimary)
-                .lineSpacing(2)
+                .lineSpacing(ArticleCardMetrics.headlineLineSpacing)
                 .lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(summary)
                 .localLoopTextStyle(.articleSummary, color: LLColor.textTertiary)
-                .lineSpacing(4)
+                .lineSpacing(ArticleCardMetrics.summaryLineSpacing)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, ArticleCardMetrics.itemSpacing16)
     }
 }
 
@@ -153,7 +188,7 @@ private struct ArticleMetaRow: View {
     var timeAgo: String
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: ArticleCardMetrics.itemSpacing4) {
             RoundedRectangle(cornerRadius: 3, style: .continuous)
                 .fill(sourceColor)
                 .frame(width: 16, height: 16)
@@ -168,6 +203,93 @@ private struct ArticleMetaRow: View {
                 .localLoopTextStyle(.metaValue, color: LLColor.textQuaternary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct LineCountReader: View {
+    let text: String
+    let style: LLTypography.Style
+    let lineSpacing: CGFloat
+    let width: CGFloat
+    @Binding var lineCount: Int
+
+    @State private var wrappedHeight: CGFloat = 0
+    @State private var singleLineHeight: CGFloat = 0
+
+    var body: some View {
+        Color.clear
+            .overlay(alignment: .topLeading) {
+                if width > 0 {
+                    Text(text)
+                        .localLoopTextStyle(style, color: .clear)
+                        .lineSpacing(lineSpacing)
+                        .frame(width: width, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .background(
+                            HeightReader(kind: .wrapped)
+                        )
+                        .hidden()
+                }
+            }
+            .overlay(alignment: .topLeading) {
+                Text(text)
+                    .localLoopTextStyle(style, color: .clear)
+                    .lineSpacing(lineSpacing)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: true)
+                    .background(
+                        HeightReader(kind: .singleLine)
+                    )
+                    .hidden()
+            }
+            .onPreferenceChange(LineHeightPreferenceKey.self) { values in
+                if let wrapped = values[.wrapped] {
+                    wrappedHeight = wrapped
+                }
+
+                if let single = values[.singleLine] {
+                    singleLineHeight = single
+                }
+
+                updateLineCountIfNeeded()
+            }
+    }
+
+    private func updateLineCountIfNeeded() {
+        guard singleLineHeight > 0, wrappedHeight > 0 else {
+            return
+        }
+
+        let estimatedLines = (wrappedHeight + lineSpacing) / (singleLineHeight + lineSpacing)
+        let computedLineCount = max(1, Int(estimatedLines.rounded(.toNearestOrAwayFromZero)))
+
+        if computedLineCount != lineCount {
+            lineCount = computedLineCount
+        }
+    }
+}
+
+private enum LineHeightKind: Hashable {
+    case wrapped
+    case singleLine
+}
+
+private struct LineHeightPreferenceKey: PreferenceKey {
+    static var defaultValue: [LineHeightKind: CGFloat] = [:]
+
+    static func reduce(value: inout [LineHeightKind: CGFloat], nextValue: () -> [LineHeightKind: CGFloat]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, new in new })
+    }
+}
+
+private struct HeightReader: View {
+    let kind: LineHeightKind
+
+    var body: some View {
+        GeometryReader { proxy in
+            Color.clear
+                .preference(key: LineHeightPreferenceKey.self, value: [kind: proxy.size.height])
+        }
     }
 }
 
