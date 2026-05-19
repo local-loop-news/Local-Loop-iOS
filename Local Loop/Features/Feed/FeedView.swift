@@ -190,8 +190,26 @@ struct FeedView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 64)
             }
+
+            if viewModel.hasContent {
+                endOfFeedNote
+            }
         }
         .padding(.horizontal, 16)
+    }
+
+    private var endOfFeedNote: some View {
+        VStack(spacing: 8) {
+            Rectangle()
+                .fill(LLColor.borderSubtle)
+                .frame(height: 1)
+
+            Text("That's all for now.")
+                .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.vertical, 16)
+        }
+        .padding(.top, 8)
     }
 
     private func categoryButton(_ category: FeedCategory) -> some View {

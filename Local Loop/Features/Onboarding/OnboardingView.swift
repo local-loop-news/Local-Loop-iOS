@@ -18,29 +18,41 @@ struct OnboardingView: View {
         VStack(spacing: 0) {
             TabView(selection: $currentPage) {
                 OnboardingSlide(
-                    title: "Built for Local News.",
+                    title: "Built for local news.",
                     bodyText: """
-                        Local Loop brings together local Omaha news
-                        sources - print, TV, and digital - into one,
-                        quietly designed reading experience.
+                        Local Loop connects you with local, trusted
+                        news sources — TV, print, and digital — via a 
+                        single, quietly-designed reading experience.
                         """
                 )
                 .tag(0)
 
                 OnboardingSlide(
                     title: """
-                    No algorithms.
-                    No comments.
                     No ads.
+                    No algorithms.
+                    No outrage.
                     """,
                     bodyText: """
-                        No engineered feeds, no sponsored clutter, 
-                        and no outrage loops. Stories simply appear in
-                        real time as they are published by each source,
-                        without comments from bots or trolls.
+                        Articles appear in real time as
+                        they are published, without clutter 
+                        or comments from bots and trolls.
                         """
                 )
                 .tag(1)
+                
+                OnboardingSlide(
+                    title: """
+                    Access to local severe weather coverage.
+                    """,
+                    bodyText: """
+                        Severe weather warnings activate Local
+                        Loop's "Live" feature, connecting you 
+                        to live streams from your favorite 
+                        local television stations.
+                        """
+                )
+                .tag(2)
             }
             .tabViewStyle(.page)
 
