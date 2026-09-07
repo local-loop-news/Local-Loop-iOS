@@ -6,6 +6,7 @@
 //
 
 import FirebaseCore
+import RevenueCat
 import SwiftUI
 
 @main
@@ -14,6 +15,7 @@ struct Local_LoopApp: App {
     
     init() {
         configureFirebase()
+        configureRevenueCat()
     }
     
     var body: some Scene {
@@ -40,5 +42,9 @@ struct Local_LoopApp: App {
             return
         }
         FirebaseApp.configure(options: options)
+    }
+    
+    private func configureRevenueCat() {
+        Purchases.configure(withAPIKey: "test_rgDrzqcDRHTXzMWQsqGqPoOyFqH")
     }
 }

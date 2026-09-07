@@ -18,8 +18,7 @@ struct CallToActionCard: View {
     init(
         title: String = "No ads, no algorithms. Just the news.",
         message: String = """
-        Local Loop is made right here in Omaha. 
-        Your support helps maintain the app and keep it an ad-free experience for everyone.
+        Local Loop will always be free to use, but your support ensures that those who maintain it can continue to prioritize it.
         """,
         buttonTitle: String = "Donate",
         buttonSystemImage: String = "heart.fill",
