@@ -75,7 +75,7 @@ struct SupportSheetView: View {
             Text("Built to serve Omaha readers.")
                 .localLoopTextStyle(.articleHeadline, color: LLColor.textPrimary)
 
-            Text("We built Local Loop to make local journalism easier to follow: one place for trusted sources, presented as published.")
+            Text("We built Local Loop to make local journalism easier to follow: one place for trusted sources, presented without algorithms.")
                 .localLoopTextStyle(.body, color: LLColor.textSecondary)
 
             Text("Donations directly support development, maintenance, and a calm reading experience free from ad-driven design.")
