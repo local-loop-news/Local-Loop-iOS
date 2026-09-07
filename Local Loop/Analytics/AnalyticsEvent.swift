@@ -21,6 +21,9 @@ enum AnalyticsEvent {
     case supportPurchaseSucceeded(productID: String, productType: String)
     case supportPurchaseCancelled(productID: String, productType: String)
     case supportPurchaseFailed(productID: String, productType: String, errorType: String)
+    case supportRestoreStarted
+    case supportRestoreSucceeded(hasActiveSubscription: Bool)
+    case supportRestoreFailed(errorType: String)
     case weatherAlertButtonShown(marketID: String, trigger: String)
     case weatherAlertButtonTapped(marketID: String)
     case liveScreenViewed(marketID: String, stationCount: Int)
@@ -56,6 +59,12 @@ enum AnalyticsEvent {
             return "support_purchase_cancelled"
         case .supportPurchaseFailed:
             return "support_purchase_failed"
+        case .supportRestoreStarted:
+            return "support_restore_started"
+        case .supportRestoreSucceeded:
+            return "support_restore_succeeded"
+        case .supportRestoreFailed:
+            return "support_restore_failed"
         case .weatherAlertButtonShown:
             return "weather_alert_button_shown"
         case .weatherAlertButtonTapped:
@@ -137,6 +146,12 @@ enum AnalyticsEvent {
                 "product_type": productType,
                 "error_type": errorType,
             ]
+        case .supportRestoreStarted:
+            return [:]
+        case let .supportRestoreSucceeded(hasActiveSubscription):
+            return ["has_active_subscription": hasActiveSubscription]
+        case let .supportRestoreFailed(errorType):
+            return ["error_type": errorType]
         case let .weatherAlertButtonShown(marketID, trigger):
             return [
                 "market_id": marketID,

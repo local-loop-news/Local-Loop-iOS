@@ -13,6 +13,7 @@ final class SupportStore {
     private(set) var hasActiveSubscription: Bool
     private(set) var isLoadingProducts = false
     private(set) var isRefreshingSubscriptionStatus = false
+    private(set) var isRestoringPurchases = false
     var purchaseInFlightProductID: String?
     @ObservationIgnored private var transactionUpdatesTask: Task<Void, Never>?
 
@@ -83,6 +84,10 @@ final class SupportStore {
     }
 
     func purchase(_ product: Product) async -> SupportPurchaseResult {
+        guard purchaseInFlightProductID == nil, !isRestoringPurchases else {
+            return .failed
+        }
+
         purchaseInFlightProductID = product.id
         analytics.track(
             .supportPurchaseStarted(
@@ -155,6 +160,30 @@ final class SupportStore {
         }
     }
 
+    func restorePurchases() async -> SupportRestoreResult {
+        guard purchaseInFlightProductID == nil, !isRestoringPurchases else {
+            return .failed
+        }
+
+        isRestoringPurchases = true
+        analytics.track(.supportRestoreStarted)
+
+        defer {
+            isRestoringPurchases = false
+        }
+
+        do {
+            try await AppStore.sync()
+            await refreshSubscriptionStatus()
+
+            analytics.track(.supportRestoreSucceeded(hasActiveSubscription: hasActiveSubscription))
+            return hasActiveSubscription ? .restored : .noActiveSubscription
+        } catch {
+            analytics.track(.supportRestoreFailed(errorType: analyticsErrorType(for: error)))
+            return .failed
+        }
+    }
+
     private func updateSubscriptionState(_ isActive: Bool) {
         hasActiveSubscription = isActive
         defaults.set(isActive, forKey: SettingsKeys.hasActiveSupportSubscription)
@@ -207,6 +236,12 @@ enum SupportPurchaseResult {
     case success
     case pending
     case cancelled
+    case failed
+}
+
+enum SupportRestoreResult {
+    case restored
+    case noActiveSubscription
     case failed
 }
 

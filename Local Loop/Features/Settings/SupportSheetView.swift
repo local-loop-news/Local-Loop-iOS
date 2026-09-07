@@ -24,6 +24,7 @@ struct SupportSheetView: View {
                         missionSection
                         donationSection
                         monthlySupportSection
+                        restorePurchasesSection
                     }
                 }
                 .padding(.horizontal, 16)
@@ -129,7 +130,7 @@ struct SupportSheetView: View {
                         .fill(LLColor.accentPrimary)
                 )
                 .buttonStyle(.plain)
-                .disabled(selectedDonationProduct == nil || supportStore.purchaseInFlightProductID != nil)
+                .disabled(selectedDonationProduct == nil || isSupportActionInFlight)
                 .padding(.bottom, 14)
             }
 
@@ -201,9 +202,43 @@ struct SupportSheetView: View {
                     .fill(LLColor.accentPrimary)
             )
             .buttonStyle(.plain)
-            .disabled(supportStore.purchaseInFlightProductID != nil)
+            .disabled(isSupportActionInFlight)
         }
         .padding(.vertical, 14)
+    }
+
+    private var restorePurchasesSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Already supporting Local Loop?")
+                .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
+
+            Button {
+                purchaseStatusMessage = nil
+                Task {
+                    await restorePurchases()
+                }
+            } label: {
+                if supportStore.isRestoringPurchases {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                } else {
+                    Text("Restore Purchases")
+                        .localLoopTextStyle(.headline, color: LLColor.accentPrimary)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(minHeight: 50)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(LLColor.accentPrimary, lineWidth: 1)
+            )
+            .buttonStyle(.plain)
+            .disabled(isSupportActionInFlight)
+            .accessibilityLabel("Restore purchases")
+            .accessibilityHint("Checks this App Store account for an active Local Loop subscription")
+        }
+        .padding(.top, 20)
+        .padding(.bottom, 16)
     }
 
     private var selectedDonationBinding: Binding<String?> {
@@ -221,6 +256,10 @@ struct SupportSheetView: View {
         }
 
         return supportStore.donationProducts.first(where: { $0.id == selectedDonationProductID })
+    }
+
+    private var isSupportActionInFlight: Bool {
+        supportStore.purchaseInFlightProductID != nil || supportStore.isRestoringPurchases
     }
 
     private func selectDefaultDonationIfNeeded() {
@@ -250,6 +289,19 @@ struct SupportSheetView: View {
             purchaseStatusMessage = "Purchase cancelled."
         case .failed:
             purchaseStatusMessage = "Purchase failed. Please try again."
+        }
+    }
+
+    private func restorePurchases() async {
+        let result = await supportStore.restorePurchases()
+
+        switch result {
+        case .restored:
+            purchaseStatusMessage = "Your monthly support has been restored. Thank you."
+        case .noActiveSubscription:
+            purchaseStatusMessage = "No active Local Loop subscription was found for this App Store account."
+        case .failed:
+            purchaseStatusMessage = "We couldn't restore purchases. Please try again."
         }
     }
 }
