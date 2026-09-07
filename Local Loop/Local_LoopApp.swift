@@ -15,7 +15,7 @@ struct Local_LoopApp: App {
     
     init() {
         configureFirebase()
-        configureRevenueCat()
+        // configureRevenueCat()
     }
     
     var body: some Scene {
