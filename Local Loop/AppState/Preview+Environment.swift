@@ -3,7 +3,7 @@ import SwiftUI
 extension View {
     @MainActor
     func withPreviewAppState() -> some View {
-        environment(AppState())
+        environment(AppState.preview())
     }
 
     @MainActor

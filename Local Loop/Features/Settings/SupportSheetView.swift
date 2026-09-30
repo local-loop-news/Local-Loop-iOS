@@ -1,4 +1,3 @@
-import StoreKit
 import SwiftUI
 
 struct SupportSheetView: View {
@@ -64,7 +63,7 @@ struct SupportSheetView: View {
                 await supportStore.refreshSubscriptionStatus()
                 selectDefaultDonationIfNeeded()
             }
-            .onChange(of: supportStore.donationProducts.map(\.id)) {
+            .onChange(of: supportStore.donationProducts.map(\.productID)) {
                 selectDefaultDonationIfNeeded()
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -100,9 +99,9 @@ struct SupportSheetView: View {
                     .padding(.vertical, 14)
             } else {
                 Picker("Donation Amount", selection: selectedDonationBinding) {
-                    ForEach(supportStore.donationProducts, id: \.id) { product in
+                    ForEach(supportStore.donationProducts, id: \.productID) { product in
                         Text(product.displayPrice)
-                            .tag(Optional(product.id))
+                            .tag(Optional(product.productID))
                     }
                 }
                 .pickerStyle(.segmented)
@@ -115,7 +114,7 @@ struct SupportSheetView: View {
                         await purchase(selectedDonationProduct)
                     }
                 } label: {
-                    if let selectedDonationProduct, supportStore.purchaseInFlightProductID == selectedDonationProduct.id {
+                    if let selectedDonationProduct, supportStore.purchaseInFlightProductID == selectedDonationProduct.productID {
                         ProgressView()
                             .frame(maxWidth: .infinity)
                     } else {
@@ -153,7 +152,7 @@ struct SupportSheetView: View {
                     .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                     .padding(.vertical, 4)
             } else {
-                ForEach(supportStore.subscriptionProducts, id: \.id) { product in
+                ForEach(supportStore.subscriptionProducts, id: \.productID) { product in
                     subscriptionRow(for: product)
 
                     Rectangle()
@@ -165,7 +164,7 @@ struct SupportSheetView: View {
     }
 
     @ViewBuilder
-    private func subscriptionRow(for product: Product) -> some View {
+    private func subscriptionRow(for product: SupportProduct) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(product.displayName)
@@ -177,7 +176,7 @@ struct SupportSheetView: View {
                     .localLoopTextStyle(.headline, color: LLColor.accentPrimary)
             }
 
-            Text(product.description)
+            Text(product.displayDescription)
                 .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -187,7 +186,7 @@ struct SupportSheetView: View {
                     await purchase(product)
                 }
             } label: {
-                if supportStore.purchaseInFlightProductID == product.id {
+                if supportStore.purchaseInFlightProductID == product.productID {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                 } else {
@@ -209,7 +208,7 @@ struct SupportSheetView: View {
 
     private var restorePurchasesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Already supporting Local Loop?")
+            Text("Already a monthly supporter?")
                 .localLoopTextStyle(.footnote, color: LLColor.textTertiary)
 
             Button {
@@ -222,7 +221,7 @@ struct SupportSheetView: View {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                 } else {
-                    Text("Restore Purchases")
+                    Text("Restore Subscription")
                         .localLoopTextStyle(.headline, color: LLColor.accentPrimary)
                         .frame(maxWidth: .infinity)
                 }
@@ -234,7 +233,7 @@ struct SupportSheetView: View {
             )
             .buttonStyle(.plain)
             .disabled(isSupportActionInFlight)
-            .accessibilityLabel("Restore purchases")
+            .accessibilityLabel("Restore subscription")
             .accessibilityHint("Checks this App Store account for an active Local Loop subscription")
         }
         .padding(.top, 20)
@@ -250,12 +249,12 @@ struct SupportSheetView: View {
         )
     }
 
-    private var selectedDonationProduct: Product? {
+    private var selectedDonationProduct: SupportProduct? {
         guard let selectedDonationProductID else {
             return nil
         }
 
-        return supportStore.donationProducts.first(where: { $0.id == selectedDonationProductID })
+        return supportStore.donationProducts.first(where: { $0.productID == selectedDonationProductID })
     }
 
     private var isSupportActionInFlight: Bool {
@@ -263,7 +262,7 @@ struct SupportSheetView: View {
     }
 
     private func selectDefaultDonationIfNeeded() {
-        let availableDonationIDs = Set(supportStore.donationProducts.map(\.id))
+        let availableDonationIDs = Set(supportStore.donationProducts.map(\.productID))
 
         if let selectedDonationProductID, availableDonationIDs.contains(selectedDonationProductID) {
             return
@@ -274,10 +273,10 @@ struct SupportSheetView: View {
             return
         }
 
-        selectedDonationProductID = supportStore.donationProducts.first?.id
+        selectedDonationProductID = supportStore.donationProducts.first?.productID
     }
 
-    private func purchase(_ product: Product) async {
+    private func purchase(_ product: SupportProduct) async {
         let result = await supportStore.purchase(product)
 
         switch result {
@@ -307,5 +306,5 @@ struct SupportSheetView: View {
 }
 
 #Preview {
-    SupportSheetView(supportStore: SupportStore())
+    SupportSheetView(supportStore: SupportStore(purchasing: MockSupportPurchasing()))
 }

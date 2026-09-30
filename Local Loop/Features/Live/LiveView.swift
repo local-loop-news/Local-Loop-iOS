@@ -309,7 +309,7 @@ private func makeLivePreviewViewModel() -> LiveViewModel {
 
 @MainActor
 private func makeLivePreviewAppState(showAlert: Bool) -> AppState {
-    let appState = AppState()
+    let appState = AppState.preview()
 
     if showAlert {
         appState.weatherAlerts.hasActiveSevereAlert = true

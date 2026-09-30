@@ -11,11 +11,14 @@ import SwiftUI
 
 @main
 struct Local_LoopApp: App {
-    @State private var appState = AppState()
+    @State private var appState: AppState
     
     init() {
-        configureFirebase()
-        // configureRevenueCat()
+        Self.configureFirebase()
+        // Purchases must be configured before AppState creates SupportStore,
+        // so AppState is built here rather than in a property initializer.
+        Self.configureRevenueCat()
+        _appState = State(initialValue: AppState())
     }
     
     var body: some Scene {
@@ -26,7 +29,7 @@ struct Local_LoopApp: App {
         }
     }
     
-    private func configureFirebase() {
+    private static func configureFirebase() {
         guard FirebaseApp.app() == nil else { return }
         #if DEBUG
         let plistName = "GoogleService-Info-Debug"
@@ -44,7 +47,11 @@ struct Local_LoopApp: App {
         FirebaseApp.configure(options: options)
     }
     
-    private func configureRevenueCat() {
-        Purchases.configure(withAPIKey: "test_rgDrzqcDRHTXzMWQsqGqPoOyFqH")
+    private static func configureRevenueCat() {
+        guard !Purchases.isConfigured else { return }
+        #if DEBUG
+        Purchases.logLevel = .debug
+        #endif
+        Purchases.configure(withAPIKey: RevenueCatConfig.apiKey)
     }
 }
