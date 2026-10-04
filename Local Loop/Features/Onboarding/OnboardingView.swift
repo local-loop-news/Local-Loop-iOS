@@ -31,12 +31,12 @@ struct OnboardingView: View {
                     title: """
                     No ads.
                     No algorithms.
-                    No outrage.
+                    No endless scroll.
                     """,
                     bodyText: """
-                        Articles appear in real time as
-                        they are published, without clutter 
-                        or comments from bots and trolls.
+                        Articles appear in real time as they
+                        are published by the source without 
+                        ads, comments, or endless scrolling.
                         """
                 )
                 .tag(1)

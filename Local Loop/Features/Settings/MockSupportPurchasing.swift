@@ -14,8 +14,8 @@ final class MockSupportPurchasing: SupportPurchasing {
     private(set) var purchasedProductIDs: [String] = []
     private var updateContinuation: AsyncStream<Bool>.Continuation?
 
-    init(products: [SupportProduct] = MockSupportPurchasing.sampleProducts) {
-        self.products = products
+    init(products: [SupportProduct]? = nil) {
+        self.products = products ?? Self.sampleProducts
     }
 
     func fetchProducts() async throws -> [SupportProduct] {
@@ -36,7 +36,7 @@ final class MockSupportPurchasing: SupportPurchasing {
     }
 
     func currentSubscriberStatus() async throws -> Bool {
-        try await statusResult.get()
+        try statusResult.get()
     }
 
     func subscriberStatusUpdates() -> AsyncStream<Bool> {
