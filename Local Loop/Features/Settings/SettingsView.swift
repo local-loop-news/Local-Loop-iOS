@@ -191,4 +191,5 @@ struct SettingsView: View {
     NavigationStack {
         SettingsView()
     }
+    .withPreviewAppState()
 }

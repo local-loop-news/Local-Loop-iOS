@@ -1,30 +1,37 @@
 import Foundation
 import Observation
-import StoreKit
+import RevenueCat
 
 @MainActor
 @Observable
 final class SupportStore {
     private let defaults: UserDefaults
     private let analytics: any AnalyticsClient
+    private let purchasing: any SupportPurchasing
 
-    private(set) var donationProducts: [Product] = []
-    private(set) var subscriptionProducts: [Product] = []
+    private(set) var donationProducts: [SupportProduct] = []
+    private(set) var subscriptionProducts: [SupportProduct] = []
     private(set) var hasActiveSubscription: Bool
     private(set) var isLoadingProducts = false
     private(set) var isRefreshingSubscriptionStatus = false
     private(set) var isRestoringPurchases = false
     var purchaseInFlightProductID: String?
-    @ObservationIgnored private var transactionUpdatesTask: Task<Void, Never>?
+    @ObservationIgnored private var subscriberUpdatesTask: Task<Void, Never>?
 
-    init(defaults: UserDefaults = .standard, analytics: (any AnalyticsClient)? = nil) {
+    init(
+        defaults: UserDefaults = .standard,
+        analytics: (any AnalyticsClient)? = nil,
+        purchasing: (any SupportPurchasing)? = nil
+    ) {
         self.defaults = defaults
         self.analytics = analytics ?? AnalyticsFactory.makeDefault()
+        self.purchasing = purchasing ?? RevenueCatSupportPurchasing()
+        // Launch-time seed only. RevenueCat is the source of truth once loaded.
         hasActiveSubscription = defaults.bool(forKey: SettingsKeys.hasActiveSupportSubscription)
     }
 
     deinit {
-        transactionUpdatesTask?.cancel()
+        subscriberUpdatesTask?.cancel()
     }
 
     func loadProducts() async {
@@ -34,14 +41,14 @@ final class SupportStore {
         defer { isLoadingProducts = false }
 
         do {
-            let products = try await Product.products(for: Self.allProductIDs)
+            let products = try await purchasing.fetchProducts()
 
             donationProducts = products
-                .filter { $0.type == .consumable }
+                .filter { $0.kind == .donation }
                 .sorted { $0.price < $1.price }
 
             subscriptionProducts = products
-                .filter { $0.type == .autoRenewable }
+                .filter { $0.kind == .subscription }
                 .sorted { $0.price < $1.price }
         } catch {
             donationProducts = []
@@ -63,96 +70,42 @@ final class SupportStore {
         isRefreshingSubscriptionStatus = true
         defer { isRefreshingSubscriptionStatus = false }
 
-        var foundActiveSubscription = false
-
-        for await entitlement in Transaction.currentEntitlements {
-            guard case let .verified(transaction) = entitlement else {
-                continue
-            }
-
-            guard Self.subscriptionProductIDs.contains(transaction.productID) else {
-                continue
-            }
-
-            if transaction.revocationDate == nil, transaction.expirationDate.map({ $0 > Date() }) ?? true {
-                foundActiveSubscription = true
-                break
-            }
-        }
-
-        updateSubscriptionState(foundActiveSubscription)
+        // On failure keep the last known state rather than revoking it while offline.
+        guard let isSubscriber = try? await purchasing.currentSubscriberStatus() else { return }
+        updateSubscriptionState(isSubscriber)
     }
 
-    func purchase(_ product: Product) async -> SupportPurchaseResult {
+    func purchase(_ product: SupportProduct) async -> SupportPurchaseResult {
         guard purchaseInFlightProductID == nil, !isRestoringPurchases else {
             return .failed
         }
 
-        purchaseInFlightProductID = product.id
-        analytics.track(
-            .supportPurchaseStarted(
-                productID: product.id,
-                productType: analyticsProductType(for: product)
-            )
-        )
+        let productType = analyticsProductType(for: product)
+
+        purchaseInFlightProductID = product.productID
+        analytics.track(.supportPurchaseStarted(productID: product.productID, productType: productType))
 
         defer {
             purchaseInFlightProductID = nil
         }
 
         do {
-            let result = try await product.purchase()
-
-            switch result {
-            case let .success(.verified(transaction)):
-                await transaction.finish()
-
-                if product.type == .autoRenewable {
-                    updateSubscriptionState(true)
-                }
-
-                analytics.track(
-                    .supportPurchaseSucceeded(
-                        productID: product.id,
-                        productType: analyticsProductType(for: product)
-                    )
-                )
-
+            switch try await purchasing.purchase(productID: product.productID) {
+            case let .purchased(isSubscriber):
+                updateSubscriptionState(isSubscriber)
+                analytics.track(.supportPurchaseSucceeded(productID: product.productID, productType: productType))
                 return .success
-            case let .success(.unverified(_, verificationError)):
-                analytics.track(
-                    .supportPurchaseFailed(
-                        productID: product.id,
-                        productType: analyticsProductType(for: product),
-                        errorType: analyticsErrorType(for: verificationError)
-                    )
-                )
-                return .failed
+            case .cancelled:
+                analytics.track(.supportPurchaseCancelled(productID: product.productID, productType: productType))
+                return .cancelled
             case .pending:
                 return .pending
-            case .userCancelled:
-                analytics.track(
-                    .supportPurchaseCancelled(
-                        productID: product.id,
-                        productType: analyticsProductType(for: product)
-                    )
-                )
-                return .cancelled
-            @unknown default:
-                analytics.track(
-                    .supportPurchaseFailed(
-                        productID: product.id,
-                        productType: analyticsProductType(for: product),
-                        errorType: "unknown"
-                    )
-                )
-                return .failed
             }
         } catch {
             analytics.track(
                 .supportPurchaseFailed(
-                    productID: product.id,
-                    productType: analyticsProductType(for: product),
+                    productID: product.productID,
+                    productType: productType,
                     errorType: analyticsErrorType(for: error)
                 )
             )
@@ -173,14 +126,26 @@ final class SupportStore {
         }
 
         do {
-            try await AppStore.sync()
-            await refreshSubscriptionStatus()
+            let isSubscriber = try await purchasing.restore()
+            updateSubscriptionState(isSubscriber)
 
-            analytics.track(.supportRestoreSucceeded(hasActiveSubscription: hasActiveSubscription))
-            return hasActiveSubscription ? .restored : .noActiveSubscription
+            analytics.track(.supportRestoreSucceeded(hasActiveSubscription: isSubscriber))
+            return isSubscriber ? .restored : .noActiveSubscription
         } catch {
             analytics.track(.supportRestoreFailed(errorType: analyticsErrorType(for: error)))
             return .failed
+        }
+    }
+
+    func startObservingCustomerInfoUpdatesIfNeeded() {
+        guard subscriberUpdatesTask == nil else { return }
+
+        let updates = purchasing.subscriberStatusUpdates()
+        subscriberUpdatesTask = Task { [weak self] in
+            for await isSubscriber in updates {
+                guard let self else { return }
+                self.updateSubscriptionState(isSubscriber)
+            }
         }
     }
 
@@ -189,44 +154,21 @@ final class SupportStore {
         defaults.set(isActive, forKey: SettingsKeys.hasActiveSupportSubscription)
     }
 
-    func startObservingTransactionUpdatesIfNeeded() {
-        guard transactionUpdatesTask == nil else { return }
-
-        transactionUpdatesTask = Task { [weak self] in
-            guard let self else { return }
-            await self.observeTransactionUpdates()
-        }
-    }
-
-    private func observeTransactionUpdates() async {
-        for await update in Transaction.updates {
-            guard case let .verified(transaction) = update else {
-                continue
-            }
-
-            await transaction.finish()
-
-            if Self.subscriptionProductIDs.contains(transaction.productID) {
-                let isActive = transaction.revocationDate == nil && (transaction.expirationDate.map { $0 > Date() } ?? true)
-                updateSubscriptionState(isActive)
-            }
-        }
-
-        transactionUpdatesTask = nil
-    }
-
-    private func analyticsProductType(for product: Product) -> String {
-        switch product.type {
-        case .consumable:
+    private func analyticsProductType(for product: SupportProduct) -> String {
+        switch product.kind {
+        case .donation:
             return "donation"
-        case .autoRenewable:
+        case .subscription:
             return "subscription"
-        default:
+        case .unknown:
             return "unknown"
         }
     }
 
     private func analyticsErrorType(for error: Error) -> String {
+        if let error = error as? SupportPurchasingError {
+            return error.analyticsCode
+        }
         let nsError = error as NSError
         return "\(nsError.domain)_\(nsError.code)"
     }

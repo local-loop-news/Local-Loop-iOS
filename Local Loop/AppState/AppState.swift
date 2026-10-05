@@ -14,5 +14,14 @@ final class AppState {
     let navigation = AppNavigationStore()
     let market = MarketStore()
     let weatherAlerts = WeatherAlertStore()
-    let support = SupportStore()
+    let support: SupportStore
+
+    init(support: SupportStore? = nil) {
+        self.support = support ?? SupportStore()
+    }
+
+    /// App state for previews. Uses a mock purchasing backend so previews never touch RevenueCat.
+    static func preview() -> AppState {
+        AppState(support: SupportStore(purchasing: MockSupportPurchasing()))
+    }
 }
