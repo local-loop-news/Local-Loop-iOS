@@ -39,6 +39,7 @@ struct ContentView: View {
                     .transition(.opacity)
             }
         }
+        .toastOverlay(appState.toast)
         .animation(.easeInOut(duration: 0.35), value: hasCompletedOnboarding)
         .task {
             appState.support.startObservingCustomerInfoUpdatesIfNeeded()

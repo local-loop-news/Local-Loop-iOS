@@ -2,10 +2,12 @@ import SwiftUI
 
 struct SupportSheetView: View {
     @Bindable var supportStore: SupportStore
+    @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
 
     @State private var activeAlert: SupportSheetAlert?
     @State private var selectedDonationProductID: String?
+    @State private var pendingToast: ToastMessage?
 
     var body: some View {
         NavigationStack {
@@ -59,6 +61,11 @@ struct SupportSheetView: View {
                     dismissButton: .default(Text("OK"))
                 )
             }
+            .onDisappear {
+                guard let pendingToast else { return }
+                self.pendingToast = nil
+                appState.toast.show(pendingToast)
+            }
         }
     }
 
@@ -107,19 +114,12 @@ struct SupportSheetView: View {
                 } label: {
                     if let selectedDonationProduct, supportStore.purchaseInFlightProductID == selectedDonationProduct.productID {
                         ProgressView()
-                            .frame(maxWidth: .infinity)
                     } else {
                         Text("Send Donation")
                             .localLoopTextStyle(.headline, color: .white)
-                            .frame(maxWidth: .infinity)
                     }
                 }
-                .frame(minHeight: 50)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(LLColor.accentPrimary)
-                )
-                .buttonStyle(.plain)
+                .buttonStyle(SupportButtonStyle(variant: .filled))
                 .disabled(selectedDonationProduct == nil || isSupportActionInFlight)
                 .padding(.bottom, 14)
             }
@@ -178,19 +178,12 @@ struct SupportSheetView: View {
             } label: {
                 if supportStore.purchaseInFlightProductID == product.productID {
                     ProgressView()
-                        .frame(maxWidth: .infinity)
                 } else {
                     Text("Subscribe")
                         .localLoopTextStyle(.headline, color: .white)
-                        .frame(maxWidth: .infinity)
                 }
             }
-            .frame(minHeight: 50)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(LLColor.accentPrimary)
-            )
-            .buttonStyle(.plain)
+            .buttonStyle(SupportButtonStyle(variant: .filled))
             .disabled(isSupportActionInFlight)
         }
         .padding(.vertical, 14)
@@ -208,19 +201,12 @@ struct SupportSheetView: View {
             } label: {
                 if supportStore.isRestoringPurchases {
                     ProgressView()
-                        .frame(maxWidth: .infinity)
                 } else {
                     Text("Restore Subscription")
                         .localLoopTextStyle(.headline, color: LLColor.accentPrimary)
-                        .frame(maxWidth: .infinity)
                 }
             }
-            .frame(minHeight: 50)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(LLColor.accentPrimary, lineWidth: 1)
-            )
-            .buttonStyle(.plain)
+            .buttonStyle(SupportButtonStyle(variant: .outlined))
             .disabled(isSupportActionInFlight)
             .accessibilityLabel("Restore subscription")
             .accessibilityHint("Checks this App Store account for an active Local Loop subscription")
@@ -270,7 +256,8 @@ struct SupportSheetView: View {
 
         switch result {
         case .success:
-            activeAlert = successAlert(for: product)
+            pendingToast = successToast(for: product)
+            dismiss()
         case .pending:
             activeAlert = SupportSheetAlert(
                 title: "Purchase Pending",
@@ -308,22 +295,25 @@ struct SupportSheetView: View {
         }
     }
 
-    private func successAlert(for product: SupportProduct) -> SupportSheetAlert {
+    private func successToast(for product: SupportProduct) -> ToastMessage {
         switch product.kind {
         case .donation:
-            return SupportSheetAlert(
-                title: "Thank You So Much",
-                message: "Your donation directly supports Local Loop and keeping us ad-free."
+            return ToastMessage(
+                title: "Thank you so much",
+                message: "Your donation directly supports Local Loop and keeping us ad-free.",
+                style: .success
             )
         case .subscription:
-            return SupportSheetAlert(
-                title: "You're a Supporter - Thank You",
-                message: "Your monthly support keeps Local Loop sustainable for Omaha readers."
+            return ToastMessage(
+                title: "Thank you for becoming a supporter",
+                message: "Your monthly support keeps Local Loop sustainable for Omaha readers.",
+                style: .success
             )
         case .unknown:
-            return SupportSheetAlert(
-                title: "Thank You So Much",
-                message: "Your support helps keep Local Loop sustainable for Omaha readers. We truly appreciate you."
+            return ToastMessage(
+                title: "Thank you so much",
+                message: "Your support helps keep Local Loop sustainable for Omaha readers. We truly appreciate you.",
+                style: .success
             )
         }
     }
@@ -337,4 +327,5 @@ private struct SupportSheetAlert: Identifiable {
 
 #Preview {
     SupportSheetView(supportStore: SupportStore(purchasing: MockSupportPurchasing()))
+        .withPreviewAppState()
 }

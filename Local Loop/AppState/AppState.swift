@@ -14,6 +14,7 @@ final class AppState {
     let navigation = AppNavigationStore()
     let market = MarketStore()
     let weatherAlerts = WeatherAlertStore()
+    let toast = ToastCenter()
     let support: SupportStore
 
     init(support: SupportStore? = nil) {
