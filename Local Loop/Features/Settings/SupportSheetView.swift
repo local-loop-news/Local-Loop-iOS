@@ -313,12 +313,12 @@ struct SupportSheetView: View {
         case .donation:
             return SupportSheetAlert(
                 title: "Thank You So Much",
-                message: "Your donation directly supports Local Loop and helps us keep local journalism calm, useful, and independent. We truly appreciate you."
+                message: "Your donation directly supports Local Loop and keeping us ad-free."
             )
         case .subscription:
             return SupportSheetAlert(
                 title: "You're a Supporter - Thank You",
-                message: "Your monthly support keeps Local Loop sustainable for Omaha readers. We're genuinely grateful to have you with us."
+                message: "Your monthly support keeps Local Loop sustainable for Omaha readers."
             )
         case .unknown:
             return SupportSheetAlert(

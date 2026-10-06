@@ -11,7 +11,6 @@
 		F74392EB2F99A57F000DCAA6 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = F74392EA2F99A57F000DCAA6 /* FirebaseCore */; };
 		F74392ED2F99A57F000DCAA6 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = F74392EC2F99A57F000DCAA6 /* FirebaseCrashlytics */; };
 		F7AD63C3304F53EF005C5E5C /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = F7AD63C2304F53EF005C5E5C /* RevenueCat */; };
-		F7AD63C5304F53EF005C5E5C /* RevenueCatUI in Frameworks */ = {isa = PBXBuildFile; productRef = F7AD63C4304F53EF005C5E5C /* RevenueCatUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -63,7 +62,6 @@
 				F7AD63C3304F53EF005C5E5C /* RevenueCat in Frameworks */,
 				F74392ED2F99A57F000DCAA6 /* FirebaseCrashlytics in Frameworks */,
 				F74392EB2F99A57F000DCAA6 /* FirebaseCore in Frameworks */,
-				F7AD63C5304F53EF005C5E5C /* RevenueCatUI in Frameworks */,
 				F74392E92F99A57F000DCAA6 /* FirebaseAnalytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -130,7 +128,6 @@
 				F74392EA2F99A57F000DCAA6 /* FirebaseCore */,
 				F74392EC2F99A57F000DCAA6 /* FirebaseCrashlytics */,
 				F7AD63C2304F53EF005C5E5C /* RevenueCat */,
-				F7AD63C4304F53EF005C5E5C /* RevenueCatUI */,
 			);
 			productName = "Local Loop";
 			productReference = F7F9F39E2F8F232D0056EF4C /* Local Loop.app */;
@@ -677,11 +674,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = F7AD63C1304F53EF005C5E5C /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
 			productName = RevenueCat;
-		};
-		F7AD63C4304F53EF005C5E5C /* RevenueCatUI */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F7AD63C1304F53EF005C5E5C /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
-			productName = RevenueCatUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
