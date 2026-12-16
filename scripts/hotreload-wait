@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Wait until the running hot reload app reports on a saved Swift file.
+
+    scripts/hotreload-wait <file.swift> [--timeout SECONDS]
+
+Exit codes:
+    0  reloaded: the new code is running in the simulator
+    1  didn't compile: errors printed as file:line: error: ...
+       (the app keeps running the last good code)
+    2  no result: timed out, or the save can't be hot reloaded; read the hint
+
+It matches only events logged after the file's last write, so calling it
+late is fine.
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+ROOT = subprocess.run(
+    ["git", "-C", os.path.dirname(os.path.abspath(__file__)), "rev-parse", "--show-toplevel"],
+    capture_output=True, text=True, check=True,
+).stdout.strip()
+SESSION = os.path.join(ROOT, "build", "hotreload", "session.json")
+TERMINAL = {"reloaded", "failed", "skipped"}
+SETTLE = 0.5  # InjectionLite may retry once; take the last result in this window.
+
+
+def usage(message=None):
+    if message:
+        print(f"hotreload-wait: {message}", file=sys.stderr)
+    print(__doc__.strip().splitlines()[2].strip(), file=sys.stderr)
+    sys.exit(64)
+
+
+def read_events(path):
+    try:
+        with open(path) as f:
+            lines = f.readlines()
+    except FileNotFoundError:
+        return []
+    events = []
+    for line in lines:
+        try:
+            events.append(json.loads(line))
+        except json.JSONDecodeError:
+            pass  # a line still being written
+    return events
+
+
+def alive(pid):
+    try:
+        os.kill(pid, 0)  # simulator apps are ordinary Mac processes
+        return True
+    except OSError:
+        return False
+
+
+def main():
+    args = sys.argv[1:]
+    timeout = 30.0
+    if "--timeout" in args:
+        i = args.index("--timeout")
+        try:
+            timeout = float(args[i + 1])
+        except (IndexError, ValueError):
+            usage("--timeout needs a number of seconds")
+        del args[i:i + 2]
+    if len(args) != 1:
+        usage()
+
+    path = os.path.abspath(args[0])
+    name = os.path.basename(path)
+    if not name.endswith(".swift"):
+        print(f"hint: {name} isn't a Swift file. Assets, plists, xcconfigs and "
+              "Package.swift need a rebuild: scripts/hotreload")
+        return 2
+    if not os.path.exists(path):
+        usage(f"no such file: {args[0]}")
+    watched = os.path.join(ROOT, "Local Loop") + os.sep
+    if not path.startswith(watched):
+        print(f"hint: {path} is outside {watched}, which is the only folder this "
+              "worktree's app watches. Edit the file in this worktree, or launch from "
+              "the other worktree with its own scripts/hotreload.")
+        return 2
+
+    try:
+        with open(SESSION) as f:
+            session = json.load(f)
+    except FileNotFoundError:
+        print("hint: no hot reload session in this worktree. Run scripts/hotreload first.")
+        return 2
+
+    since = os.stat(path).st_mtime - 0.05
+    deadline = time.time() + timeout
+    first_seen = None
+    while time.time() < deadline:
+        events = [e for e in read_events(session["events"])
+                  if e.get("file") == name and e.get("ts", 0) >= since]
+        done = [e for e in events if e.get("event") in TERMINAL]
+        if done and first_seen is None:
+            first_seen = time.time()
+        if first_seen is not None and time.time() - first_seen >= SETTLE:
+            return report(done[-1], name)
+        if not alive(session["pid"]):
+            print(f"hint: the app (pid {session['pid']}) isn't running. It may have "
+                  "crashed after a reload; check build/hotreload/app-stdout.log, then "
+                  "relaunch with scripts/hotreload --no-build")
+            return 2
+        time.sleep(0.1)
+
+    compiling = any(e.get("event") == "compiling" for e in events)
+    if compiling:
+        print(f"hint: {name} started compiling but didn't finish within {timeout:.0f}s. "
+              "Try again with a longer --timeout.")
+    else:
+        print(f"hint: no reload seen for {name} within {timeout:.0f}s. Was the file "
+              "saved after the app launched? If the app was relaunched from Xcode or "
+              "another worktree, run scripts/hotreload again.")
+    return 2
+
+
+def report(event, name):
+    kind = event["event"]
+    if kind == "reloaded":
+        print(f"reloaded {name} in {event.get('ms', '?')} ms")
+        return 0
+    if kind == "failed":
+        print(f"{name} didn't compile ({event.get('reason', 'error')}); the app is still "
+              "running the last good code:")
+        for line in event.get("errors") or []:
+            print(line)
+        return 1
+    print(f"hint: {name} can't be hot reloaded: {event.get('reason', '')}. "
+          "Run scripts/hotreload to rebuild.")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

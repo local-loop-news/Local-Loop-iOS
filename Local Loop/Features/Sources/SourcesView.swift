@@ -30,6 +30,7 @@ struct SourcesView: View {
         .refreshable {
             await viewModel.refresh(marketID: appState.market.currentMarket.id)
         }
+        .hotReloadable()
     }
 
     private var header: some View {

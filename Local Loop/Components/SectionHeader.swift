@@ -9,6 +9,7 @@ struct SectionHeader: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 24)
             .padding(.bottom, 8)
+            .hotReloadable()
     }
 }
 

@@ -27,6 +27,7 @@ struct SourceRow: View {
                 .tint(LLColor.accentSuccess)
         }
         .padding(.vertical, 14)
+        .hotReloadable()
     }
 }
 

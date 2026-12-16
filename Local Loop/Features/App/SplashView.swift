@@ -15,6 +15,7 @@ struct SplashView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(LLColor.surfaceBase.ignoresSafeArea())
+        .hotReloadable()
     }
 }
 

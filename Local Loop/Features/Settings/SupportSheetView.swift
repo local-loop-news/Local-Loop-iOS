@@ -67,6 +67,7 @@ struct SupportSheetView: View {
                 appState.toast.show(pendingToast)
             }
         }
+        .hotReloadable()
     }
 
     private var missionSection: some View {

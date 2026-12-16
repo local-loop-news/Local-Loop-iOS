@@ -51,6 +51,7 @@ struct RemoteArticleImage: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .hotReloadable()
     }
 
     private var placeholder: some View {

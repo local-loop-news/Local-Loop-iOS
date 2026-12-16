@@ -79,6 +79,7 @@ struct OnboardingView: View {
         .tabViewStyle(.page(indexDisplayMode: .always))
         .indexViewStyle(.page(backgroundDisplayMode: .always))
         .background(LLColor.surfaceBase.ignoresSafeArea())
+        .hotReloadable()
     }
 
     private func handlePrimaryAction() {
@@ -135,6 +136,7 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.top, 16)
             .padding(.bottom, 8)
+            .hotReloadable()
         }
     }
 }

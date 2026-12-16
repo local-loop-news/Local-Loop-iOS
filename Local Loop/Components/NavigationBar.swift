@@ -41,6 +41,7 @@ struct NavigationBar: View {
                 .fill(LLColor.borderSubtle)
                 .frame(height: 1)
         }
+        .hotReloadable()
     }
 }
 

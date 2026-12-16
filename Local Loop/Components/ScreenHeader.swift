@@ -78,6 +78,7 @@ struct ScreenHeader: View {
         .padding(.bottom, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(LLColor.surfaceBase)
+        .hotReloadable()
     }
 }
 

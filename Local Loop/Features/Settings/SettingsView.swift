@@ -108,6 +108,7 @@ struct SettingsView: View {
                 }
             }
         }
+        .hotReloadable()
     }
 
     private var supportCard: some View {

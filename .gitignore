@@ -58,3 +58,7 @@ AuthKey_*.p8
 *.swo
 
 # Keep Package.resolved tracked for reproducible app builds.
+
+# Hot reload agent package (tools/HotReload)
+tools/HotReload/.build/
+tools/HotReload/.swiftpm/

@@ -93,6 +93,7 @@ struct ArticleView: View {
                 )
             )
         }
+        .hotReloadable()
     }
 
     private var linkBehavior: LinkOpenBehavior {

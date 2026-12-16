@@ -82,6 +82,7 @@ struct LiveView: View {
             await viewModel.refresh(marketID: currentMarketID)
             viewModel.trackLiveScreenViewed(marketID: currentMarketID)
         }
+        .hotReloadable()
     }
 
     private var linkBehavior: LinkOpenBehavior {
@@ -182,6 +183,7 @@ private struct LiveStationCard: View {
             )
         }
         .buttonStyle(.plain)
+        .hotReloadable()
     }
 
     private var thumbnail: some View {
