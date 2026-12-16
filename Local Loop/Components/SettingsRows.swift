@@ -24,6 +24,7 @@ struct SettingsRowChevron: View {
             .padding(.vertical, 14)
         }
         .buttonStyle(.plain)
+        .hotReloadable()
     }
 }
 
@@ -43,6 +44,7 @@ struct SettingsRowToggle: View {
                 .tint(LLColor.accentSuccess)
         }
         .padding(.vertical, 14)
+        .hotReloadable()
     }
 }
 
@@ -61,6 +63,7 @@ struct SettingsRowDisplay: View {
                 .localLoopTextStyle(.settingsValue, color: LLColor.textTertiary)
         }
         .padding(.vertical, 14)
+        .hotReloadable()
     }
 }
 
@@ -81,6 +84,7 @@ struct SettingsSegmentedRow<Content: View>: View {
                 .frame(maxWidth: 220)
         }
         .padding(.vertical, 14)
+        .hotReloadable()
     }
 }
 
@@ -103,6 +107,7 @@ struct SettingsRowLink: View {
             .padding(.vertical, 14)
         }
         .buttonStyle(.plain)
+        .hotReloadable()
     }
 }
 

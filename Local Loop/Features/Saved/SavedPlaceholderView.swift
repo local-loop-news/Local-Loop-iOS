@@ -19,6 +19,7 @@ struct SavedPlaceholderView: View {
         .background(LLColor.surfaceBase)
         .navigationTitle("Saved")
         .navigationBarTitleDisplayMode(.inline)
+        .hotReloadable()
     }
 }
 

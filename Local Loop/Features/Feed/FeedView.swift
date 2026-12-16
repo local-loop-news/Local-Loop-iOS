@@ -9,6 +9,7 @@ struct FeedView: View {
     @State private var isShowingLiveCoverage = false
     @State private var isShowingSupportSheet = false
     @GestureState private var isInteractingWithCategoryStrip = false
+    @Namespace private var categoryThumb
 
     private var currentMarketID: String {
         appState.market.currentMarket.id
@@ -70,6 +71,7 @@ struct FeedView: View {
                 pruneImageFailures()
             }
         }
+        .hotReloadable()
     }
     
     private var header: some View {
@@ -107,13 +109,23 @@ struct FeedView: View {
                 .accessibilityLabel("Open donation options")
             }
         } bottom: {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(FeedCategory.allCases) { category in
-                        categoryButton(category)
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 0) {
+                        ForEach(FeedCategory.allCases) { category in
+                            categoryButton(category)
+                                .id(category)
+                        }
+                    }
+                    .padding(2)
+                    .background(Capsule(style: .continuous).fill(LLColor.fillSubtle))
+                    .animation(.snappy(duration: 0.25), value: viewModel.selectedCategory)
+                }
+                .onChange(of: viewModel.selectedCategory) { _, category in
+                    withAnimation(.snappy) {
+                        proxy.scrollTo(category, anchor: .center)
                     }
                 }
-                .padding(.vertical, 2)
             }
             .simultaneousGesture(
                 DragGesture(minimumDistance: 0)
@@ -223,23 +235,23 @@ struct FeedView: View {
             Text(category.title)
                 .localLoopTextStyle(
                     .caption2,
-                    color: isSelected ? .white : LLColor.textTertiary
+                    color: isSelected ? LLColor.textPrimary : LLColor.textTertiary
                 )
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(isSelected ? LLColor.accentPrimary : Color.clear)
-                )
-                .overlay {
-                    if !isSelected {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(LLColor.borderStrong, lineWidth: 1)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .background {
+                    if isSelected {
+                        Capsule(style: .continuous)
+                            .fill(LLColor.surfaceBase)
+                            .shadow(color: .black.opacity(0.15), radius: 4, y: 1)
+                            .matchedGeometryEffect(id: "thumb", in: categoryThumb)
                     }
                 }
+                .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Show \(category.title) stories")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func shouldRenderImage(for article: FeedArticle) -> Bool {

@@ -70,6 +70,7 @@ struct CallToActionCard: View {
                         .stroke(LLColor.borderSubtle, lineWidth: 1)
                 )
         )
+        .hotReloadable()
     }
 }
 

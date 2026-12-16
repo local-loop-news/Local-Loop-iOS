@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Build and launch Local Loop in the simulator with Swift hot reload.
+#
+#   scripts/hotreload                  build, install, launch (default: iPhone 18 Pro)
+#   scripts/hotreload --no-build       relaunch the last hot reload build
+#   scripts/hotreload --device "iPhone 17 Pro"   (name or UDID)
+#   scripts/hotreload --mock           use the mock backend (no local server needed)
+#   scripts/hotreload -- <args>        pass extra launch arguments to the app
+#
+# Then save a Swift file and run `scripts/hotreload-wait <file>`.
+#
+# How it works (see docs/hot-reload.md):
+#   - The app is built with -interposable and per-file compiler command lines,
+#     into build/hotreload/ in this worktree. Normal Debug/Release builds and
+#     the Xcode project are untouched.
+#   - tools/HotReload (InjectionLite + a shim) is built into one simulator-only
+#     dylib and injected with DYLD_INSERT_LIBRARIES. The app never links it.
+#   - Only this worktree's "Local Loop" folder is watched.
+set -euo pipefail
+
+ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
+OUT="$ROOT/build/hotreload"
+DEVICE="${HOTRELOAD_DEVICE:-iPhone 18 Pro}"
+BUNDLE_ID="com.mitschlagel.Local-Loop"
+BUILD=1
+APP_ARGS=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --no-build) BUILD=0 ;;
+    --device) DEVICE="$2"; shift ;;
+    --mock) APP_ARGS+=(-settings.debugEnvironment mock) ;;
+    --) shift; APP_ARGS+=("$@"); break ;;
+    -h|--help) sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; exit 64 ;;
+  esac
+  shift
+done
+
+step() { printf '\033[1m==> %s\033[0m\n' "$*"; }
+fail() { printf '\033[31mhotreload: %s\033[0m\n' "$*" >&2; exit 1; }
+
+mkdir -p "$OUT/warmup"
+
+# --- Simulator -----------------------------------------------------------
+if [[ "$DEVICE" =~ ^[0-9A-Fa-f-]{36}$ ]]; then
+  UDID="$DEVICE"
+else
+  # Prefer a booted device with this exact name, then any available one.
+  UDID="$(xcrun simctl list devices available -j | /usr/bin/python3 -c '
+import json, sys
+name = sys.argv[1]
+devs = [d for rt in json.load(sys.stdin)["devices"].values() for d in rt if d["name"] == name]
+devs.sort(key=lambda d: d["state"] != "Booted")
+print(devs[0]["udid"] if devs else "")' "$DEVICE")"
+  [[ -n "$UDID" ]] || fail "no available simulator named \"$DEVICE\" (xcrun simctl list devices available)"
+fi
+step "Simulator: $DEVICE ($UDID)"
+xcrun simctl boot "$UDID" 2>/dev/null || true
+xcrun simctl bootstatus "$UDID" -b >/dev/null
+open "$(xcode-select -p)/Applications/Simulator.app" --args -CurrentDeviceUDID "$UDID" 2>/dev/null || true
+
+# --- Agent dylib -----------------------------------------------------------
+AGENT_DD="$OUT/AgentDerivedData"
+AGENT="$AGENT_DD/Build/Products/Debug-iphonesimulator/PackageFrameworks/HotReloadAgent.framework/HotReloadAgent"
+if [[ ! -f "$AGENT" ]] || [[ -n "$(find "$ROOT/tools/HotReload/Package.swift" "$ROOT/tools/HotReload/Sources" -newer "$AGENT" -type f 2>/dev/null)" ]]; then
+  step "Building hot reload agent (InjectionLite + shim)"
+  (cd "$ROOT/tools/HotReload" && xcodebuild -scheme HotReload \
+      -destination 'generic/platform=iOS Simulator' -configuration Debug \
+      -derivedDataPath "$AGENT_DD" -skipPackagePluginValidation build \
+      >"$OUT/agent-build.log" 2>&1) || { grep -E "error:" "$OUT/agent-build.log" | head -20; fail "agent build failed; see $OUT/agent-build.log"; }
+fi
+
+# --- App build ---------------------------------------------------------------
+APP="$OUT/DerivedData/Build/Products/Debug-iphonesimulator/Local Loop.app"
+if [[ $BUILD -eq 1 ]]; then
+  step "Building app in hot reload mode"
+  start=$(date +%s)
+  rm -rf "$OUT/Build.xcresult"
+  # Hot reload only flags, passed on the command line (never in the project):
+  #   -interposable                 calls go through a table InjectionLite can repoint
+  #   EMIT_FRONTEND_COMMAND_LINES   per-file swiftc commands land in the build log
+  #   COMPILATION_CACHE_*=NO        cached (llvmcas://) commands can't be replayed
+  xcodebuild -project "$ROOT/Local Loop.xcodeproj" -scheme "Local Loop" \
+      -configuration Debug -destination "platform=iOS Simulator,id=$UDID" \
+      -derivedDataPath "$OUT/DerivedData" -resultBundlePath "$OUT/Build.xcresult" \
+      -skipPackagePluginValidation -skipMacroValidation \
+      OTHER_LDFLAGS='$(inherited) -Xlinker -interposable' \
+      EMIT_FRONTEND_COMMAND_LINES=YES \
+      COMPILATION_CACHE_ENABLE_CACHING=NO \
+      build >"$OUT/xcodebuild.log" 2>&1 \
+    || { grep -E "error:" "$OUT/xcodebuild.log" | sort -u | head -20; fail "app build failed; see $OUT/xcodebuild.log"; }
+  echo "   built in $(( $(date +%s) - start ))s"
+fi
+[[ -d "$APP" ]] || fail "no hot reload build yet; run scripts/hotreload without --no-build"
+BUILD_LOG="$(ls -t "$OUT/DerivedData/Logs/Build/"*.xcactivitylog 2>/dev/null | head -1)"
+[[ -n "$BUILD_LOG" ]] || fail "no build log in $OUT/DerivedData/Logs/Build"
+
+# --- Install and launch ------------------------------------------------------
+step "Installing and launching with hot reload"
+xcrun simctl install "$UDID" "$APP"
+EVENTS="$OUT/events.jsonl"
+: >"$EVENTS"
+: >"$OUT/app-stdout.log"
+launched_at=$(date +%s)
+
+# SIMCTL_CHILD_* variables are passed to the app's environment.
+#   INJECTION_PROJECT_ROOT  folders InjectionLite watches (this worktree only)
+#   HOTRELOAD_LOG           host path the shim appends JSON events to
+#   -HotReloadingBuildLogsDir tells InjectionLite which build log to read
+#                           compiler commands from, so it never watches ~/Library
+SIMCTL_CHILD_DYLD_INSERT_LIBRARIES="$AGENT" \
+SIMCTL_CHILD_HOTRELOAD_LOG="$EVENTS" \
+SIMCTL_CHILD_INJECTION_PROJECT_ROOT="$ROOT/Local Loop,$OUT/warmup" \
+  xcrun simctl launch --terminate-running-process \
+    --stdout="$OUT/app-stdout.log" --stderr="$OUT/app-stdout.log" \
+    "$UDID" "$BUNDLE_ID" -HotReloadingBuildLogsDir "$BUILD_LOG" ${APP_ARGS[@]+"${APP_ARGS[@]}"} >"$OUT/launch.txt"
+PID="$(awk -F': ' '{print $2}' "$OUT/launch.txt")"
+
+# --- Wait for the watcher, then warm it up ----------------------------------
+for _ in $(seq 1 100); do
+  grep -q '"event":"watching"' "$EVENTS" 2>/dev/null && break
+  sleep 0.2
+done
+grep -q '"event":"watching"' "$EVENTS" || fail "InjectionLite never started watching; see $OUT/app-stdout.log"
+
+# Older InjectionLite releases dropped the first file event after launch.
+# Spend it on a throwaway file so it is never a real edit.
+date >"$OUT/warmup/warmup.txt"
+sleep 0.3
+
+cat >"$OUT/session.json" <<JSON
+{"udid": "$UDID", "device": "$DEVICE", "pid": $PID, "root": "$ROOT", "events": "$EVENTS", "launched_at": $launched_at}
+JSON
+
+step "Hot reload ready (pid $PID)"
+echo "   Watching: $ROOT/Local Loop"
+echo "   Events:   $EVENTS"
+echo "   After saving a Swift file: scripts/hotreload-wait <file>"

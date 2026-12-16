@@ -40,11 +40,13 @@ struct ContentView: View {
             }
         }
         .toastOverlay(appState.toast)
+        .hotReloadStatusPill()
         .animation(.easeInOut(duration: 0.35), value: hasCompletedOnboarding)
         .task {
             appState.support.startObservingCustomerInfoUpdatesIfNeeded()
             await bootstrapApp()
         }
+        .hotReloadable()
     }
 
     private func bootstrapApp() async {

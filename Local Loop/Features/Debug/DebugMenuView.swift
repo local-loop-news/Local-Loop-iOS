@@ -71,6 +71,7 @@ struct DebugMenuView: View {
                 }
             }
         }
+        .hotReloadable()
     }
 
     private var debugEnvironmentBinding: Binding<DebugEnvironmentOption> {

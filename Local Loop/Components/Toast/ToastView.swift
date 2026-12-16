@@ -64,6 +64,7 @@ struct ToastView: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(message.accessibilityAnnouncement)
         .accessibilityHint("Double tap to dismiss")
+        .hotReloadable()
     }
 }
 

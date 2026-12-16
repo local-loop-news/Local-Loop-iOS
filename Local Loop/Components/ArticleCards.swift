@@ -29,14 +29,17 @@ struct ArticleCard: View {
     @State private var headlineLineCount = 1
 
     var body: some View {
-        if let onTap {
-            Button(action: onTap) {
+        Group {
+            if let onTap {
+                Button(action: onTap) {
+                    cardContent
+                }
+                .buttonStyle(.plain)
+            } else {
                 cardContent
             }
-            .buttonStyle(.plain)
-        } else {
-            cardContent
         }
+        .hotReloadable()
     }
 
     private var cardContent: some View {
@@ -99,14 +102,17 @@ struct FeaturedArticleCard: View {
     var onImageFailure: (() -> Void)?
 
     var body: some View {
-        if let onTap {
-            Button(action: onTap) {
+        Group {
+            if let onTap {
+                Button(action: onTap) {
+                    cardContent
+                }
+                .buttonStyle(.plain)
+            } else {
                 cardContent
             }
-            .buttonStyle(.plain)
-        } else {
-            cardContent
         }
+        .hotReloadable()
     }
 
     private var cardContent: some View {
@@ -152,14 +158,17 @@ struct ArticleCardNoImage: View {
     var onTap: (() -> Void)?
 
     var body: some View {
-        if let onTap {
-            Button(action: onTap) {
+        Group {
+            if let onTap {
+                Button(action: onTap) {
+                    cardContent
+                }
+                .buttonStyle(.plain)
+            } else {
                 cardContent
             }
-            .buttonStyle(.plain)
-        } else {
-            cardContent
         }
+        .hotReloadable()
     }
 
     private var cardContent: some View {
@@ -203,6 +212,7 @@ private struct ArticleMetaRow: View {
                 .localLoopTextStyle(.metaValue, color: LLColor.textQuaternary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .hotReloadable()
     }
 }
 
@@ -253,6 +263,7 @@ private struct LineCountReader: View {
 
                 updateLineCountIfNeeded()
             }
+            .hotReloadable()
     }
 
     private func updateLineCountIfNeeded() {
@@ -290,6 +301,7 @@ private struct HeightReader: View {
             Color.clear
                 .preference(key: LineHeightPreferenceKey.self, value: [kind: proxy.size.height])
         }
+        .hotReloadable()
     }
 }
 

@@ -67,6 +67,7 @@ struct AppRootView: View {
                 }
         )
 #endif
+        .hotReloadable()
     }
 
     private var selectedDynamicTypeSize: DynamicTypeSize {
